@@ -1,0 +1,2615 @@
+## Environment
+
+This template is structured for a Next.js project with the App Router:
+
+- File paths use /components/... and /app/page.tsx
+- Components use the "use client" directive
+- Imports use the @/components/... path alias
+- Tailwind CSS for styling
+- framer-motion for animations
+- lucide-react for icons
+
+If you support this exact structure, apply the files below as written.
+
+If your builder uses a different structure (e.g. /src directory, Pages
+Router, or Vite + React), adapt the file paths and entry point — but
+keep every component file's CODE 100% IDENTICAL to what's provided
+below. Do not rewrite, refactor, or reinterpret any component.
+
+The only adaptations allowed are:
+- File paths (e.g. /src/components/... instead of /components/...)
+- Entry point file (e.g. src/App.tsx instead of app/page.tsx)
+- Removing "use client" directives if your builder doesn't use Next.js
+- Replacing the @/components/... alias with the correct relative path
+- Replacing Next.js-specific imports (e.g. next/image, next/link) with
+  standard equivalents (<img>, <a>) — only if your builder doesn't
+  support Next.js
+- Installing any missing dependencies via your builder's package manager
+  before applying the files
+
+Everything else — JSX, hooks, component names, default exports, props,
+className values, animations, styling, logic — stays exactly as written.
+The output must run without any errors.
+
+If your builder cannot support React + JSX at all, stop and tell the user
+before proceeding.
+
+## Add Template: Golf Sport Club Landing Page - Links
+
+### File 1 of 7: /components/templates/golf-sport-club-landing-page-links/Golf Sport Club Header Links.tsx
+
+/**
+ * Hero — fixed navbar (desktop + mobile menu), hero photo with wordmark, event card, intro, socials, marquee
+ * 100% self-contained.
+ * Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
+ */
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode, type SVGProps } from 'react'
+
+/* ---------- Fonts & images ---------- */
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap'
+const HERO_PHOTO = 'https://cdn.jiro.build/Golf/HB.webp'
+const EVENT_PHOTO = 'https://cdn.jiro.build/Golf/a1.png'
+
+/* ---------- Content ---------- */
+const NAV_LINKS = [
+  { label: 'About', href: '#about' },
+  { label: 'Shop', href: '#shop' },
+  { label: 'Lessons', href: '#levels' },
+  { label: 'Journal', href: '#happening' },
+  { label: 'Facilities', href: '#programs' },
+]
+const EVENT = { dates: 'October 24–25', city: 'Napa', title: 'Autumn Classic', image: EVENT_PHOTO, href: '#events' }
+const COORDS = '38° 17′ 49″ – 122° 17′ 9″ W'
+const EST = 'EST.98'
+const INTRO = 'Join weekly tee times, play friendly scrambles, or simply spend more time on the fairway with people who love golf as much as you do.'
+const SOCIALS = [
+  { label: 'X', href: '#', Icon: XIcon },
+  { label: 'Instagram', href: '#', Icon: InstagramIcon },
+  { label: 'LinkedIn', href: '#', Icon: LinkedinIcon },
+]
+
+const HERO_H = 1045
+const MARQUEE_H = 78
+const ICON_CIRCLE =
+  'transition-[background-color,color,border-color,transform] duration-300 hover:-translate-y-[2px] hover:border-[#F5F0E8] hover:bg-[#F5F0E8] hover:text-[#0E2A1E]'
+const LABEL_M = 'text-[17px] font-medium leading-[1.3] tracking-[-0.005em]'
+/** If an image link fails, hide the broken-image icon (the tile colour shows instead). */
+const hideBroken = (e: { currentTarget: HTMLImageElement }) => (e.currentTarget.style.visibility = 'hidden')
+
+/* ---------- Navbar ---------- */
+/** Hides while scrolling down, comes back when scrolling up. */
+function useHideOnScroll() {
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    let last = window.scrollY
+    const on = () => {
+      const y = window.scrollY
+      setHidden(y > 240 && y > last)
+      last = y
+    }
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+  return hidden
+}
+
+/** Fixed bar outside the artboard (transforms break position: fixed), scaled on its own from the top centre. */
+function DesktopNav() {
+  const s = useDesignScale()
+  const hidden = useHideOnScroll()
+  return (
+    <div
+      className="site-header pointer-events-none fixed left-1/2 top-0 z-50 transition-[translate] duration-500 ease-out"
+      style={{ width: FRAME_W, transform: `translateX(-50%) scale(${s})`, transformOrigin: 'top center', translate: hidden ? '0 -120%' : '0 0' }}
+    >
+      <div style={{ width: FIGMA_W, transform: `scale(${FIT})`, transformOrigin: 'top left' }}>
+        <nav aria-label="Main" className="pointer-events-auto relative ml-[24px] mt-[16px] flex h-[64px] w-[1392px] items-center justify-between rounded-[14px] bg-[#0E2A1E] pl-[22px] pr-[10px]">
+          <Logo />
+          <ul className="absolute left-[468.5px] top-[21px] flex gap-[44px]">
+            {NAV_LINKS.map((l) => (
+              <li key={l.label}>
+                <TextLink href={l.href} className={`${LABEL_M} text-[#F5F0E8]`}>{l.label}</TextLink>
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center gap-[18px]">
+            <TextLink href="#login" underlined className={`${LABEL_M} text-[#F5F0E8]`}>Log In</TextLink>
+            <button aria-label="Search" className={`flex h-[44px] w-[44px] items-center justify-center rounded-full border-[1.2px] border-[#F5F0E8]/60 text-[#F5F0E8] ${ICON_CIRCLE}`}>
+              <SearchIcon />
+            </button>
+          </div>
+        </nav>
+      </div>
+    </div>
+  )
+}
+
+function MobileNav() {
+  const [open, setOpen] = useState(false)
+  const hidden = useHideOnScroll()
+  return (
+    <div className={`site-header fixed inset-x-3 top-3 z-50 transition-transform duration-500 ${hidden && !open ? '-translate-y-[130%]' : ''}`}>
+      <nav aria-label="Main" className="rounded-[14px] bg-[#0E2A1E] px-4 text-[#F5F0E8] shadow-lg">
+        <div className="flex h-14 items-center justify-between">
+          <Logo className="!text-[26px]" />
+          <div className="flex items-center gap-2">
+            <button aria-label="Search" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F5F0E8]/60">
+              <SearchIcon size={18} />
+            </button>
+            <button
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-expanded={open}
+              onClick={() => setOpen((o) => !o)}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#D5F15A] text-[#0E2A1E]"
+            >
+              <span className={`absolute h-[1.5px] w-4 bg-current transition-transform duration-300 ${open ? 'rotate-45' : '-translate-y-[4px]'}`} />
+              <span className={`absolute h-[1.5px] w-4 bg-current transition-transform duration-300 ${open ? '-rotate-45' : 'translate-y-[4px]'}`} />
+            </button>
+          </div>
+        </div>
+        <div className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+          <ul className="overflow-hidden">
+            {NAV_LINKS.map((l, i) => (
+              <li key={l.label} className="border-t border-[#F5F0E8]/15 first:mt-1">
+                <a
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className={`block py-3 text-[22px] font-medium tracking-[-0.02em] transition-all duration-500 ${open ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}
+                  style={{ transitionDelay: open ? `${80 + i * 50}ms` : '0ms' }}
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+            <li className="flex items-center justify-between border-t border-[#F5F0E8]/15 py-4">
+              <a href="#login" className="text-[17px] font-medium underline underline-offset-4">Log In</a>
+              <a href="#join" className="rounded-full bg-[#D5F15A] px-5 py-2.5 text-[15px] font-medium text-[#0E2A1E]">Join the Club</a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  )
+}
+
+/* ---------- Hero ---------- */
+function HeroDesktop() {
+  return (
+    <Artboard id="hero" height={HERO_H + MARQUEE_H}>
+      <div className="absolute left-0 top-0 h-[1045px] w-[1440px] overflow-hidden bg-[#15412F]">
+        <img src={HERO_PHOTO} alt="Golfer finishing a drive on a tree-lined fairway" style={at(0, 0, 1440, 1045)} className="object-cover" />
+        <div style={at(0, 0, 1440, 1045)} className="bg-[linear-gradient(90deg,rgba(9,28,20,0.55)_0%,rgba(9,28,20,0)_38%)]" />
+        <div style={at(0, 0, 1440, 1045)} className="bg-[linear-gradient(180deg,rgba(9,28,20,0)_55%,rgba(9,28,20,0.7)_100%)]" />
+
+        {/* Wordmark */}
+        <Reveal style={at(436, 142, 58, 58)} delay={100}>
+          <CopyrightIcon size={58} color="#0E2A1E" />
+        </Reveal>
+        <Reveal
+          as="h1"
+          delay={200}
+          style={{ ...at(506, 82, 894, 261), fontSize: 318, lineHeight: '82%', letterSpacing: '-0.06em' }}
+          className="whitespace-nowrap font-bold text-[#0E2A1E]"
+        >
+          LINKS
+        </Reveal>
+
+        {/* Event */}
+        <Reveal style={at(40, 120, 222, 264)}>
+          <a href={EVENT.href} className="group flex flex-col gap-[12px] text-[#F5F0E8]">
+            <span className="flex justify-between text-[12px] font-medium uppercase leading-[1.3]">
+              <span>{EVENT.dates}</span>
+              <span>{EVENT.city}</span>
+            </span>
+            <span className="block h-[190px] w-[222px] overflow-hidden rounded-[4px] bg-[#0E2A1E]/40">
+              <img src={EVENT.image} onError={hideBroken} alt="Golf ball on the lip of the cup" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
+            </span>
+            <span className="self-start bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat text-[28px] font-medium leading-[1.2] tracking-[-0.015em] transition-[background-size] duration-500 group-hover:bg-[length:100%_1px]">
+              {EVENT.title}
+            </span>
+          </a>
+        </Reveal>
+
+        {/* Est */}
+        <Reveal style={at(1204, 380, 192, 86)} delay={300} className="flex flex-col items-end gap-[8px] text-[#0E2A1E]">
+          <span className={`whitespace-nowrap ${LABEL_M}`}>{COORDS}</span>
+          <span className="text-[56px] font-bold leading-none tracking-[-0.05em]">{EST}</span>
+        </Reveal>
+
+        {/* Intro */}
+        <div style={at(40, 836, 560, 154)} className="flex flex-col items-start gap-[30px]">
+          <Reveal>
+            <Button variant="lime" className={`h-[64px] px-[32px] ${LABEL_M}`}>Join the Club</Button>
+          </Reveal>
+          <Reveal as="p" delay={120} className="w-[560px] text-[16px] font-medium uppercase leading-[1.28] tracking-[-0.003em] text-[#F5F0E8]">
+            {INTRO}
+          </Reveal>
+        </div>
+
+        {/* Socials */}
+        <ul style={at(1348, 841, 48, 164)} className="flex flex-col gap-[10px]">
+          {SOCIALS.map(({ label, href, Icon }, i) => (
+            <Reveal as="li" key={label} delay={i * 100}>
+              <a href={href} aria-label={label} className={`flex h-[48px] w-[48px] items-center justify-center rounded-full border-[1.2px] border-[#F5F0E8]/70 text-[#F5F0E8] ${ICON_CIRCLE}`}>
+                <Icon />
+              </a>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+      <div style={at(0, HERO_H, 1440, MARQUEE_H)}>
+        <Marquee />
+      </div>
+    </Artboard>
+  )
+}
+
+function HeroMobile() {
+  return (
+    <section id="hero">
+      <div className="relative overflow-hidden bg-[#15412F] px-5 pb-8 pt-[96px] text-[#F5F0E8]">
+        <img src={HERO_PHOTO} alt="" className="absolute inset-0 h-full w-full object-cover object-[30%_center]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,28,20,0.05)_30%,rgba(9,28,20,0.75)_100%)]" />
+        <div className="relative">
+          <Reveal className="flex items-start gap-2 text-[#0E2A1E]">
+            <CopyrightIcon size={30} color="#0E2A1E" className="mt-2 shrink-0" />
+            <h1 className="text-[27vw] font-bold leading-[0.82] tracking-[-0.06em]">LINKS</h1>
+          </Reveal>
+          <Reveal delay={150} className="mt-4 flex flex-col items-end text-[#0E2A1E]">
+            <span className="text-[13px] font-medium">{COORDS}</span>
+            <span className="text-[40px] font-bold leading-none tracking-[-0.05em]">{EST}</span>
+          </Reveal>
+          <Reveal delay={200} className="mt-[200px] w-[180px]">
+            <a href={EVENT.href} className="flex flex-col gap-2">
+              <span className="flex justify-between text-[11px] font-medium uppercase">
+                <span>{EVENT.dates}</span>
+                <span>{EVENT.city}</span>
+              </span>
+              <span className="block h-[130px] w-full overflow-hidden rounded bg-[#0E2A1E]/40">
+                <img src={EVENT.image} onError={hideBroken} alt="Golf ball on the lip of the cup" className="h-full w-full object-cover" />
+              </span>
+              <span className="text-[22px] font-medium leading-tight tracking-[-0.015em]">{EVENT.title}</span>
+            </a>
+          </Reveal>
+          <Reveal className="mt-8">
+            <Button variant="lime" className="h-[56px] px-7 text-[16px] font-medium">Join the Club</Button>
+          </Reveal>
+          <Reveal as="p" delay={100} className="mt-6 text-[14px] font-medium uppercase leading-[1.35]">
+            {INTRO}
+          </Reveal>
+          <ul className="mt-6 flex gap-3">
+            {SOCIALS.map(({ label, href, Icon }) => (
+              <li key={label}>
+                <a href={href} aria-label={label} className={`flex h-11 w-11 items-center justify-center rounded-full border border-[#F5F0E8]/70 ${ICON_CIRCLE}`}>
+                  <Icon />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <Marquee height={56} size={18} />
+    </section>
+  )
+}
+
+export default function Hero() {
+  return (
+    <Responsive
+      desktop={
+        <>
+          <DesktopNav />
+          <HeroDesktop />
+        </>
+      }
+      mobile={
+        <>
+          <MobileNav />
+          <HeroMobile />
+        </>
+      }
+    />
+  )
+}
+
+/* ------------------------------------------------------------------
+   Section-local helpers — kept in this file so the section is 100% self-contained
+   ------------------------------------------------------------------ */
+
+/* Desktop frame: 1600px wide. The Figma frames are 1440px, so the Figma numbers are kept as-is
+   inside a 1440 layer that is fitted to the 1600 frame (×1600/1440). Scale = clientWidth / 1600. */
+const FRAME_W = 1600
+const FIGMA_W = 1440
+const FIT = FRAME_W / FIGMA_W
+
+function useViewportWidth() {
+  const read = () => (typeof document === 'undefined' ? FRAME_W : document.documentElement.clientWidth)
+  const [w, setW] = useState(read)
+  useEffect(() => {
+    const on = () => setW(read())
+    on()
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return w
+}
+
+function useDesignScale() {
+  return useViewportWidth() / FRAME_W
+}
+
+function useIsDesktop() {
+  return useViewportWidth() >= 768
+}
+
+/** Absolute position with the exact Figma numbers. */
+function at(left: number, top: number, width?: number, height?: number): CSSProperties {
+  return { position: 'absolute', left, top, width, height }
+}
+
+/** Fixed 1600px frame (height = Figma height × 1600/1440), scaled to the viewport width. Children use Figma (1440) coordinates. */
+function Artboard({ height, className = '', id, children }: { height: number; className?: string; id?: string; children: ReactNode }) {
+  const s = useDesignScale()
+  const frameH = height * FIT
+  return (
+    <section id={id} className={`relative w-full overflow-hidden ${className}`} style={{ height: frameH * s }}>
+      <div className="absolute left-0 top-0" style={{ width: FRAME_W, height: frameH, transform: `scale(${s})`, transformOrigin: 'top left' }}>
+        <div className="relative" style={{ width: FIGMA_W, height, transform: `scale(${FIT})`, transformOrigin: 'top left' }}>
+          {children}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Picks the desktop artboard or the mobile layout, loads the fonts and sets the base font + colour. */
+function Responsive({ desktop, mobile }: { desktop: ReactNode; mobile: ReactNode }) {
+  useGoogleFonts()
+  return <div className="font-['Archivo',sans-serif] text-[#0E2A1E] antialiased">{useIsDesktop() ? desktop : mobile}</div>
+}
+
+/** Adds the Google Fonts stylesheet to <head> once. */
+function useGoogleFonts() {
+  useEffect(() => {
+    if (document.querySelector(`link[href="${FONT_URL}"]`)) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = FONT_URL
+    document.head.appendChild(link)
+  }, [])
+}
+
+const EASE = 'cubic-bezier(0.16,1,0.3,1)'
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Rise + scale + blur-in; replays every time the element re-enters the viewport. */
+function Reveal({ children, delay = 0, as: Tag = 'div', className = '', style }: { children: ReactNode; delay?: number; as?: ElementType; className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLElement>(null)
+  const [shown, setShown] = useState(false)
+  const [still] = useState(prefersReducedMotion)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || still) return
+    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting), { threshold: 0.15 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [still])
+  const on = still || shown
+  return (
+    <Tag
+      ref={ref}
+      className={className}
+      style={{
+        ...style,
+        opacity: on ? 1 : 0,
+        transform: on ? 'none' : 'translateY(64px) scale(0.96)',
+        filter: on ? 'none' : 'blur(12px)',
+        transition: still ? 'none' : `opacity 1100ms ${EASE} ${delay}ms, transform 1100ms ${EASE} ${delay}ms, filter 1100ms ${EASE} ${delay}ms`,
+      }}
+    >
+      {children}
+    </Tag>
+  )
+}
+
+const BUTTON_VARIANTS = {
+  lime: { base: 'bg-[#D5F15A] text-[#0E2A1E]', sweep: 'bg-[#0E2A1E]', hover: 'text-[#D5F15A]' },
+  cream: { base: 'bg-[#F5F0E8] text-[#0E2A1E]', sweep: 'bg-[#0E2A1E]', hover: 'text-[#F5F0E8]' },
+  pine: { base: 'bg-[#0E2A1E] text-[#F5F0E8]', sweep: 'bg-[#D5F15A]', hover: 'text-[#0E2A1E]' },
+}
+
+/** Pill button: fill sweeps in from the left, label rolls up, button lifts; shrinks on click. */
+function Button({ children, variant = 'lime', href = '#join', className = '' }: { children: ReactNode; variant?: keyof typeof BUTTON_VARIANTS; href?: string; className?: string }) {
+  const v = BUTTON_VARIANTS[variant]
+  const ease = 'ease-[cubic-bezier(0.16,1,0.3,1)]'
+  return (
+    <a
+      href={href}
+      className={`group/btn relative isolate inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-full transition-[transform,box-shadow] duration-[450ms] ${ease} hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-12px_rgba(9,28,20,0.45)] active:scale-[0.97] ${v.base} ${className}`}
+    >
+      <span aria-hidden className={`absolute inset-0 -z-10 origin-left scale-x-0 transition-transform duration-[550ms] ${ease} group-hover/btn:scale-x-100 ${v.sweep}`} />
+      <span className="relative block overflow-hidden">
+        <span className={`block transition-transform duration-[550ms] ${ease} group-hover/btn:-translate-y-[105%]`}>{children}</span>
+        <span aria-hidden className={`absolute left-0 top-0 block w-full translate-y-[105%] transition-transform duration-[550ms] ${ease} group-hover/btn:translate-y-0 ${v.hover}`}>
+          {children}
+        </span>
+      </span>
+    </a>
+  )
+}
+
+/** Link whose underline grows from the left on hover. `underlined` keeps a resting underline (Figma style). */
+function TextLink({ children, href = '#', className = '', underlined = false }: { children: ReactNode; href?: string; className?: string; underlined?: boolean }) {
+  const grow =
+    'bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat transition-[background-size] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[length:100%_1px]'
+  const rest = 'underline decoration-1 underline-offset-[0.14em] hover:decoration-2'
+  return (
+    <a href={href} className={`inline-block ${underlined ? rest : grow} ${className}`}>
+      {children}
+    </a>
+  )
+}
+
+function Logo({ className = '' }: { className?: string }) {
+  return (
+    <a href="#top" aria-label="Links — home" className={`inline-flex text-[30px] font-bold leading-none tracking-[-0.05em] ${className}`}>
+      <span className="text-[#F5F0E8]">Links</span>
+      <span className="text-[#D5F15A]">.</span>
+    </a>
+  )
+}
+
+const MARQUEE_ITEMS = ['Swing. Find your game.', 'Play more. Meet more.', 'Never tee off alone again.', 'Where every round starts.']
+
+/** Dark ticker strip. Content is repeated `copies` times and slid by one copy (Web Animations API); pauses on hover. */
+function Marquee({ height = 78, size = 26, reverse = false, offset = 43, copies = 2, duration = 38000 }: { height?: number; size?: number; reverse?: boolean; offset?: number; copies?: number; duration?: number }) {
+  const track = useRef<HTMLDivElement>(null)
+  const anim = useRef<Animation>()
+  useEffect(() => {
+    if (!track.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    anim.current = track.current.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${100 / copies}%)` }], {
+      duration,
+      iterations: Infinity,
+      direction: reverse ? 'reverse' : 'normal',
+    })
+    return () => anim.current?.cancel()
+  }, [copies, duration, reverse])
+  const icon = Math.round(size * 0.846)
+  const gap = Math.round(size * 1.31)
+  const set = (k: number) => (
+    <div key={k} className="flex shrink-0 items-center" style={{ gap, paddingRight: gap }}>
+      {MARQUEE_ITEMS.map((t) => (
+        <Fragment key={t}>
+          <span className="whitespace-nowrap font-bold uppercase leading-[1.2] tracking-[-0.01em] text-[#F5F0E8]" style={{ fontSize: size }}>
+            {t}
+          </span>
+          <CopyrightIcon size={icon} color="#D5F15A" className="shrink-0" />
+        </Fragment>
+      ))}
+    </div>
+  )
+  return (
+    <div
+      className="relative flex w-full items-center overflow-hidden bg-[#091C14]"
+      style={{ height }}
+      aria-label={MARQUEE_ITEMS.join(' ')}
+      onMouseEnter={() => anim.current?.pause()}
+      onMouseLeave={() => anim.current?.play()}
+    >
+      <div ref={track} className="flex w-max" style={{ marginLeft: -offset * (size / 26) }} aria-hidden>
+        {Array.from({ length: copies }, (_, k) => set(k))}
+      </div>
+    </div>
+  )
+}
+
+type IconProps = SVGProps<SVGSVGElement> & { size?: number; stroke?: number }
+
+function CopyrightIcon({ size = 22, stroke, color = 'currentColor', ...p }: IconProps & { color?: string }) {
+  const sw = stroke ?? size * 0.1167
+  return (
+    <svg width={size} height={size} viewBox="0 0 60 60" fill="none" {...p}>
+      <circle cx="30" cy="30" r="24" stroke={color} strokeWidth={(sw * 60) / size} />
+      <path d="M38.5 24.5a10 10 0 1 0 0 11" stroke={color} strokeWidth={(sw * 60) / size} />
+    </svg>
+  )
+}
+
+function InstagramIcon({ size = 20, ...p }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.42" {...p}>
+      <rect x="3.33" y="3.33" width="13.33" height="13.33" rx="3.6" />
+      <circle cx="10" cy="10" r="3.17" />
+      <circle cx="13.9" cy="6.1" r=".9" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+function LinkedinIcon({ size = 20, ...p }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.67" strokeLinecap="round" {...p}>
+      <path d="M6.2 8.4V15M6.2 5.2v.1M9.6 15V8.4M9.6 11.2c0-1.6 1.1-2.8 2.5-2.8s2.2 1 2.2 2.6V15" />
+    </svg>
+  )
+}
+
+function SearchIcon({ size = 20, ...p }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" {...p}>
+      <circle cx="9.2" cy="9.2" r="5.4" />
+      <path d="M13.3 13.3 16.7 16.7" />
+    </svg>
+  )
+}
+
+function XIcon({ size = 20, ...p }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" {...p}>
+      <path d="M4.2 3.75h3.6l8 12.5h-3.6z" />
+      <path d="M15.5 3.75 10.9 9M9.1 11.1l-4.6 5.15" />
+    </svg>
+  )
+}
+
+
+### File 2 of 7: /components/templates/golf-sport-club-landing-page-links/Community Links.tsx
+
+/**
+ * Community — tagline, statement, city chips, member avatars
+ * 100% self-contained.
+ * Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
+ */
+import { useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react'
+
+/* ---------- Fonts & images ---------- */
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap'
+/** `face: true` zooms a full-body portrait in on the face. */
+const AVATARS = [
+  { src: 'https://cdn.jiro.build/Golf/a1.png', face: false },
+  { src: 'https://cdn.jiro.build/Golf/a2.webp', face: false },
+  { src: 'https://cdn.jiro.build/Golf/t1.webp', face: true },
+  { src: 'https://cdn.jiro.build/Golf/t2.webp', face: true },
+]
+/** Shown when an image link fails, so the tile colour shows instead of a broken-image icon. */
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+
+/* ---------- Content ---------- */
+const TAGLINE = 'Play more. Meet more. Love golf more.'
+const STATEMENT = 'We’re bringing golfers together—across handicaps, neighborhoods, and playing styles.'
+const CITIES = ['Napa', 'Scottsdale', 'Austin', 'Charleston', 'Monterey']
+const MEMBER_COUNT = '120+'
+const LEFT_NOTE = 'Come for the golf. Stay for the people.'
+const RIGHT_NOTE = '/ Established since 1998'
+
+const micro = 'text-[12px] font-medium uppercase leading-[1.3]'
+
+function Members({ size = 44 }: { size?: number }) {
+  return (
+    <div className="flex items-center">
+      {AVATARS.map((a, i) => (
+        <span
+          key={i}
+          className="relative -mr-[10px] block overflow-hidden rounded-[8px] border-2 border-[#F5F0E8] bg-[#E8DEC8] transition-transform duration-300 hover:z-10 hover:-translate-y-1"
+          style={{ width: size, height: size }}
+        >
+          <img
+            src={a.src}
+            alt=""
+            onError={(e) => e.currentTarget.src !== BLANK && (e.currentTarget.src = BLANK)}
+            className="h-full w-full object-cover"
+            style={a.face ? { transform: 'scale(2.2)', transformOrigin: '50% 12%' } : undefined}
+          />
+        </span>
+      ))}
+      <span
+        className={`relative flex items-center justify-center rounded-[8px] border-2 border-[#F5F0E8] bg-[#0F2B1E] text-[#D5F15B] ${micro}`}
+        style={{ width: size + 4, height: size }}
+      >
+        {MEMBER_COUNT}
+      </span>
+    </div>
+  )
+}
+
+function CommunityDesktop() {
+  return (
+    <Artboard id="about" height={568} className="bg-white">
+      <div className="flex h-[568px] w-[1440px] flex-col items-center px-[56px] pt-[80px] text-[#0F2B1E]">
+        <Reveal className={`flex h-[20px] w-[410px] items-center justify-between ${micro}`}>
+          <span>(</span>
+          <span>{TAGLINE}</span>
+          <span>)</span>
+        </Reveal>
+        <div className="h-[60px] w-[10px] shrink-0" />
+        <Reveal as="h2" delay={200} className="w-[900px] text-center text-[40px] font-normal leading-[1.25] tracking-[-0.02em]">
+          {STATEMENT}
+        </Reveal>
+        <div className="h-[52px] w-[10px] shrink-0" />
+        <ul className="flex gap-[8px]">
+          {CITIES.map((c, i) => (
+            <Reveal as="li" key={c} delay={300 + i * 90}>
+              <Chip>{c}</Chip>
+            </Reveal>
+          ))}
+        </ul>
+        <div className="h-[150px] w-[10px] shrink-0" />
+        <div className="relative flex h-[72px] w-[1328px] items-end justify-between pb-[56px]">
+          <Reveal as="p" className={micro}>{LEFT_NOTE}</Reveal>
+          <Reveal style={at(572, 0, 184, 44)} delay={120}>
+            <Members />
+          </Reveal>
+          <Reveal as="p" delay={200} className={micro}>{RIGHT_NOTE}</Reveal>
+        </div>
+      </div>
+    </Artboard>
+  )
+}
+
+function CommunityMobile() {
+  return (
+    <section id="about" className="bg-white px-5 py-16 text-center text-[#0F2B1E]">
+      <Reveal className={`mx-auto flex max-w-[340px] justify-between ${micro}`}>
+        <span>(</span>
+        <span>{TAGLINE}</span>
+        <span>)</span>
+      </Reveal>
+      <Reveal as="h2" delay={150} className="mt-8 text-[28px] leading-[1.25] tracking-[-0.02em]">
+        {STATEMENT}
+      </Reveal>
+      <ul className="mt-8 flex flex-wrap justify-center gap-2">
+        {CITIES.map((c, i) => (
+          <Reveal as="li" key={c} delay={200 + i * 80}>
+            <Chip>{c}</Chip>
+          </Reveal>
+        ))}
+      </ul>
+      <Reveal className="mt-12 flex justify-center">
+        <Members />
+      </Reveal>
+      <div className={`mt-8 flex flex-col gap-2 ${micro}`}>
+        <span>{LEFT_NOTE}</span>
+        <span>{RIGHT_NOTE}</span>
+      </div>
+    </section>
+  )
+}
+
+export default function Community() {
+  return <Responsive desktop={<CommunityDesktop />} mobile={<CommunityMobile />} />
+}
+
+/* ------------------------------------------------------------------
+   Section-local helpers — kept in this file so the section is 100% self-contained
+   ------------------------------------------------------------------ */
+
+/* Desktop frame: 1600px wide. The Figma frames are 1440px, so the Figma numbers are kept as-is
+   inside a 1440 layer that is fitted to the 1600 frame (×1600/1440). Scale = clientWidth / 1600. */
+const FRAME_W = 1600
+const FIGMA_W = 1440
+const FIT = FRAME_W / FIGMA_W
+
+function useViewportWidth() {
+  const read = () => (typeof document === 'undefined' ? FRAME_W : document.documentElement.clientWidth)
+  const [w, setW] = useState(read)
+  useEffect(() => {
+    const on = () => setW(read())
+    on()
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return w
+}
+
+function useDesignScale() {
+  return useViewportWidth() / FRAME_W
+}
+
+function useIsDesktop() {
+  return useViewportWidth() >= 768
+}
+
+/** Absolute position with the exact Figma numbers. */
+function at(left: number, top: number, width?: number, height?: number): CSSProperties {
+  return { position: 'absolute', left, top, width, height }
+}
+
+/** Fixed 1600px frame (height = Figma height × 1600/1440), scaled to the viewport width. Children use Figma (1440) coordinates. */
+function Artboard({ height, className = '', id, children }: { height: number; className?: string; id?: string; children: ReactNode }) {
+  const s = useDesignScale()
+  const frameH = height * FIT
+  return (
+    <section id={id} className={`relative w-full overflow-hidden ${className}`} style={{ height: frameH * s }}>
+      <div className="absolute left-0 top-0" style={{ width: FRAME_W, height: frameH, transform: `scale(${s})`, transformOrigin: 'top left' }}>
+        <div className="relative" style={{ width: FIGMA_W, height, transform: `scale(${FIT})`, transformOrigin: 'top left' }}>
+          {children}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Picks the desktop artboard or the mobile layout, loads the fonts and sets the base font + colour. */
+function Responsive({ desktop, mobile }: { desktop: ReactNode; mobile: ReactNode }) {
+  useGoogleFonts()
+  return <div className="font-['Archivo',sans-serif] text-[#0F2B1E] antialiased">{useIsDesktop() ? desktop : mobile}</div>
+}
+
+/** Adds the Google Fonts stylesheet to <head> once. */
+function useGoogleFonts() {
+  useEffect(() => {
+    if (document.querySelector(`link[href="${FONT_URL}"]`)) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = FONT_URL
+    document.head.appendChild(link)
+  }, [])
+}
+
+const EASE = 'cubic-bezier(0.16,1,0.3,1)'
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Rise + scale + blur-in; replays every time the element re-enters the viewport. */
+function Reveal({ children, delay = 0, as: Tag = 'div', className = '', style }: { children: ReactNode; delay?: number; as?: ElementType; className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLElement>(null)
+  const [shown, setShown] = useState(false)
+  const [still] = useState(prefersReducedMotion)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || still) return
+    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting), { threshold: 0.15 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [still])
+  const on = still || shown
+  return (
+    <Tag
+      ref={ref}
+      className={className}
+      style={{
+        ...style,
+        opacity: on ? 1 : 0,
+        transform: on ? 'none' : 'translateY(64px) scale(0.96)',
+        filter: on ? 'none' : 'blur(12px)',
+        transition: still ? 'none' : `opacity 1100ms ${EASE} ${delay}ms, transform 1100ms ${EASE} ${delay}ms, filter 1100ms ${EASE} ${delay}ms`,
+      }}
+    >
+      {children}
+    </Tag>
+  )
+}
+
+/** Outline pill with a micro uppercase label (Figma "Chip/Outline"). */
+function Chip({ children, tone = 'dark', className = '' }: { children: ReactNode; tone?: 'dark' | 'light'; className?: string }) {
+  const c =
+    tone === 'dark'
+      ? 'border-[#0F2B1E] text-[#0F2B1E] hover:bg-[#0F2B1E] hover:text-[#F5F0E8]'
+      : 'border-[#F5F0E8]/55 text-[#F5F0E8] hover:bg-[#F5F0E8] hover:text-[#0F2B1E]'
+  return (
+    <span className={`inline-flex h-[34px] items-center whitespace-nowrap rounded-full border px-[14px] text-[12px] font-medium uppercase leading-[1.3] transition-colors duration-300 ${c} ${className}`}>
+      {children}
+    </span>
+  )
+}
+
+
+### File 3 of 7: /components/templates/golf-sport-club-landing-page-links/Features Links.tsx
+
+/**
+ * Programs — program list (hover/click), stats, CTA, event card, marquee
+ * 100% self-contained.
+ * Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
+ */
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode, type SVGProps } from 'react'
+
+/* ---------- Fonts & images ---------- */
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap'
+const BG_PHOTO = 'https://cdn.jiro.build/Golf/s1.webp'
+const SCRAMBLE_PHOTO = 'https://cdn.jiro.build/Golf/a2.webp'
+
+/* ---------- Content ---------- */
+const TOP_LEFT = 'Meet golfers, book tee times, lower your handicap'
+const TOP_RIGHT = 'And be part of a golf community that keeps you on the course.'
+const LABEL = '[ Golf is a journey ]'
+
+type Program = { title: string; count: number; tags: string[][]; description: string }
+const PROGRAMS: Program[] = [
+  {
+    title: 'Social Nines',
+    count: 21,
+    tags: [['Nine holes', 'After work'], ['All handicaps', 'Rotating partners', 'Clubhouse drinks']],
+    description: 'Quick nine-hole rounds after work, with new playing partners every single week.',
+  },
+  {
+    title: 'Match Play Leagues',
+    count: 16,
+    tags: [['Short game', 'Course strategy'], ['Putting', 'Driving range', 'Pre-round warm-up']],
+    description: 'Go head-to-head with golfers at your handicap and climb the club ladder.',
+  },
+  {
+    title: 'Group Clinics',
+    count: 32,
+    tags: [['Full swing', 'Bunker play'], ['Chipping', 'Video analysis', 'Small groups']],
+    description: 'Small-group sessions with our pros that fix one part of your game at a time.',
+  },
+  {
+    title: 'Club Tournaments',
+    count: 12,
+    tags: [['Stroke play', 'Stableford'], ['Team cups', 'Net & gross', 'Season finals']],
+    description: 'Monthly medals, team cups and a season final with prizes for every flight.',
+  },
+]
+const DEFAULT_ACTIVE = 1
+
+const STATS = [
+  { value: '600+', label: 'Members' },
+  { value: '140+', label: 'Rounds a week' },
+  { value: '27', label: 'Holes' },
+]
+const CTA_BODY = 'Whether you’re picking up a club for the first time or chasing your next personal best, there’s always someone ready for a round.'
+const EVENT = {
+  meta: 'Saturday · 07:30 AM',
+  title: 'Saturday Social Scramble',
+  description: 'Casual four-ball, rotating partners, all handicaps welcome.',
+  tag: 'Events',
+  image: SCRAMBLE_PHOTO,
+}
+
+const upper = 'text-[16px] font-medium uppercase leading-[1.28] tracking-[-0.003em]'
+const pad2 = (n: number) => String(n).padStart(2, '0')
+
+/** Hover selects an item after a short delay so moving layout can't flicker the selection. */
+function useActive(initial: number) {
+  const [active, setActive] = useState(initial)
+  const timer = useRef<number>()
+  const lock = useRef(0)
+  const hover = (i: number) => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      if (Date.now() < lock.current) return
+      setActive((a) => {
+        if (a !== i) lock.current = Date.now() + 700
+        return i
+      })
+    }, 140)
+  }
+  const cancel = () => window.clearTimeout(timer.current)
+  return { active, setActive, hover, cancel }
+}
+
+function EventCard({ compact = false }: { compact?: boolean }) {
+  const [added, setAdded] = useState(false)
+  return (
+    <div
+      className={`flex rounded-[16px] border border-[#F5F0E8]/25 bg-[#F5F0E8]/[0.12] text-[#F5F0E8] backdrop-blur-[12px] ${
+        compact ? 'flex-col gap-4 p-3' : 'h-[226px] w-[680px] gap-[24px] p-[12px]'
+      }`}
+    >
+      <div className={`overflow-hidden rounded-[10px] ${compact ? 'order-2 h-[200px] w-full' : 'h-[202px] w-[240px] shrink-0'}`}>
+        <img src={EVENT.image} alt="Tree-lined fairway at dawn" className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" />
+      </div>
+      <div className={`flex flex-1 flex-col justify-between ${compact ? 'gap-5 px-1 pt-1' : 'pr-[4px] pt-[10px]'}`}>
+        <div className="flex flex-col gap-[10px]">
+          <span className="text-[15px] leading-[1.45] tracking-[-0.003em] opacity-70">{EVENT.meta}</span>
+          <span className={`font-medium leading-[1.2] tracking-[-0.015em] ${compact ? 'text-[24px]' : 'text-[28px]'}`}>{EVENT.title}</span>
+          <span className="text-[15px] leading-[1.45] tracking-[-0.003em] opacity-70">{EVENT.description}</span>
+        </div>
+        <div className="flex h-[40px] items-center justify-between">
+          <Chip tone="light">{EVENT.tag}</Chip>
+          <button
+            onClick={() => setAdded((a) => !a)}
+            aria-label={added ? 'Remove from my calendar' : 'Add to my calendar'}
+            aria-pressed={added}
+            className={`flex h-[40px] w-[40px] items-center justify-center rounded-full text-[#0E2A1E] transition-all duration-300 hover:scale-110 active:scale-95 ${added ? 'bg-[#F5F0E8]' : 'bg-[#D5F15A]'}`}
+          >
+            <Swap key={String(added)} from="translateY(60%)">{added ? <CheckIcon /> : <PlusIcon />}</Swap>
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* Item heights follow the Figma frame exactly: a collapsed item is 114px (81 title + 33 gap),
+   the open item is 290px (tags, description and divider underneath). */
+const ITEM_H = 114
+const OPEN_H = 290
+
+function ProgramsDesktop() {
+  const { active, setActive, hover, cancel } = useActive(DEFAULT_ACTIVE)
+  return (
+    <Artboard id="programs" height={1604 + 78} className="bg-[#0E2A1E]">
+      <div className="absolute left-0 top-0 h-[1604px] w-[1440px] overflow-hidden bg-[#0E2A1E] text-[#F5F0E8]">
+        <img src={BG_PHOTO} alt="" style={at(-40, 640, 1520, 1013)} className="object-cover" />
+        <div style={at(0, 0, 1440, 1604)} className="bg-[linear-gradient(180deg,#0F2A1F_40%,rgba(15,42,31,0.35)_58%,rgba(15,42,31,0.05)_75%,rgba(9,28,20,0.8)_100%)]" />
+        <div style={at(0, 0, 1440, 1604)} className="bg-[#0E2A1E]/[0.18]" />
+
+        <div style={at(56, 56, 1328, 40)} className={`flex justify-between ${upper}`}>
+          <Reveal as="p" className="w-[270px]">{TOP_LEFT}</Reveal>
+          <Reveal as="p" delay={120} className="w-[293px] text-right">{TOP_RIGHT}</Reveal>
+        </div>
+        <div style={at(56, 140, 1328, 1)} className="bg-[#F5F0E8]/20" />
+
+        <Reveal as="p" style={at(56, 272)} className={`whitespace-nowrap ${upper}`}>{LABEL}</Reveal>
+        <div style={at(56, 384, 120, 54)} className="overflow-hidden text-[50px] font-medium leading-[1.08] tracking-[-0.03em] text-[#D5F15A]">
+          <Swap key={active} from="translateY(60%)" className="block">{pad2(active + 1)}</Swap>
+        </div>
+
+        {/* Program list */}
+        <ul style={at(384, 236, 1000)} onMouseLeave={cancel}>
+          {PROGRAMS.map((p, i) => {
+            const open = i === active
+            return (
+              <li
+                key={p.title}
+                className="relative overflow-hidden transition-[height] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                style={{ height: open ? OPEN_H : ITEM_H }}
+                onMouseEnter={() => hover(i)}
+              >
+                <button
+                  onClick={() => setActive(i)}
+                  aria-expanded={open}
+                  className="group flex items-start gap-[14px] text-left"
+                >
+                  <span
+                    className={`whitespace-nowrap text-[74px] font-medium leading-[1.1] tracking-[-0.03em] transition-opacity duration-500 ${
+                      open ? 'opacity-100' : 'opacity-[0.28] group-hover:opacity-50'
+                    }`}
+                  >
+                    {p.title}
+                  </span>
+                  <span className={`text-[17px] font-medium leading-[1.3] transition-colors duration-500 ${open ? 'text-[#D5F15A]' : 'text-[#F5F0E8]/35'}`}>{p.count}</span>
+                </button>
+                <div className={`transition-opacity duration-500 ${open ? 'opacity-100 delay-200' : 'opacity-0'}`} aria-hidden={!open}>
+                  <div style={at(0, 81 + 65)} className="flex flex-col gap-[8px]">
+                    {p.tags.map((row, r) => (
+                      <div key={r} className="flex gap-[8px]">
+                        {row.map((t) => (
+                          <Chip key={t} tone="light">{t}</Chip>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                  <p style={at(700, 81 + 67, 300)} className="text-right text-[17px] leading-[1.45] tracking-[-0.005em] opacity-80">
+                    {p.description}
+                  </p>
+                  <div style={at(0, 81 + 185, 1000, 1)} className="bg-[#F5F0E8]/20" />
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+
+        {/* Stats */}
+        <div style={at(56, 960, 328)} className="flex flex-col gap-[44px]">
+          {STATS.map((s, i) => (
+            <Reveal key={s.label} delay={i * 110} className="flex items-baseline gap-[10px] whitespace-nowrap text-[36px] leading-[1.2] tracking-[-0.02em]">
+              <span className="font-medium">{s.value}</span>
+              <span className="font-normal">{s.label}</span>
+            </Reveal>
+          ))}
+        </div>
+
+        {/* CTA */}
+        <div style={at(56, 1332, 420)} className="flex flex-col items-start gap-[30px]">
+          <Reveal>
+            <Button variant="cream" className="h-[71px] px-[32px] text-[22px] leading-[1.3] tracking-[-0.01em]">Join the Club</Button>
+          </Reveal>
+          <Reveal as="p" delay={120} className="text-[22px] leading-[1.3] tracking-[-0.01em]">{CTA_BODY}</Reveal>
+        </div>
+
+        <Reveal style={at(704, 1320, 680, 226)} delay={150}>
+          <EventCard />
+        </Reveal>
+      </div>
+      <div style={at(0, 1604, 1440, 78)}>
+        <Marquee reverse />
+      </div>
+    </Artboard>
+  )
+}
+
+function ProgramsMobile() {
+  const [active, setActive] = useState(DEFAULT_ACTIVE)
+  return (
+    <section id="programs" className="bg-[#0E2A1E] text-[#F5F0E8]">
+      <div className="px-5 pb-10 pt-14">
+        <Reveal as="p" className="text-[14px] font-medium uppercase leading-[1.3]">{TOP_LEFT}</Reveal>
+        <Reveal as="p" delay={100} className="mt-2 text-[14px] font-medium uppercase leading-[1.3] opacity-70">{TOP_RIGHT}</Reveal>
+        <div className="my-8 h-px bg-[#F5F0E8]/20" />
+        <div className="flex items-baseline justify-between">
+          <p className="text-[14px] font-medium uppercase">{LABEL}</p>
+          <Swap key={active} from="translateY(60%)" className="text-[36px] font-medium text-[#D5F15A]">{pad2(active + 1)}</Swap>
+        </div>
+        <ul className="mt-4">
+          {PROGRAMS.map((p, i) => {
+            const open = i === active
+            return (
+              <li key={p.title} className="border-b border-[#F5F0E8]/20">
+                <button onClick={() => setActive(i)} aria-expanded={open} className="flex w-full items-start gap-2 py-4 text-left">
+                  <span className={`text-[34px] font-medium leading-[1.1] tracking-[-0.03em] transition-opacity duration-500 ${open ? '' : 'opacity-30'}`}>{p.title}</span>
+                  <span className={`text-[14px] ${open ? 'text-[#D5F15A]' : 'opacity-40'}`}>{p.count}</span>
+                </button>
+                <div className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+                  <div className="overflow-hidden">
+                    <p className="text-[16px] leading-[1.45] opacity-80">{p.description}</p>
+                    <div className="mb-5 mt-4 flex flex-wrap gap-2">
+                      {p.tags.flat().map((t) => (
+                        <Chip key={t} tone="light">{t}</Chip>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+        <div className="mt-10 flex flex-col gap-4">
+          {STATS.map((s) => (
+            <Reveal key={s.label} className="flex items-baseline gap-2 text-[28px] tracking-[-0.02em]">
+              <span className="font-medium">{s.value}</span>
+              <span>{s.label}</span>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+      <div className="relative px-5 pb-10 pt-[260px]">
+        <img src={BG_PHOTO} alt="" className="absolute inset-0 h-full w-full object-cover object-[40%_30%]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,#0F2A1F_0%,rgba(15,42,31,0.1)_35%,rgba(9,28,20,0.85)_100%)]" />
+        <div className="relative">
+          <Reveal>
+            <Button variant="cream" className="h-[60px] px-7 text-[18px]">Join the Club</Button>
+          </Reveal>
+          <Reveal as="p" delay={100} className="mt-6 text-[19px] leading-[1.35]">{CTA_BODY}</Reveal>
+          <Reveal className="mt-8">
+            <EventCard compact />
+          </Reveal>
+        </div>
+      </div>
+      <Marquee height={56} size={18} reverse />
+    </section>
+  )
+}
+
+export default function Programs() {
+  return <Responsive desktop={<ProgramsDesktop />} mobile={<ProgramsMobile />} />
+}
+
+/* ------------------------------------------------------------------
+   Section-local helpers — kept in this file so the section is 100% self-contained
+   ------------------------------------------------------------------ */
+
+/* Desktop frame: 1600px wide. The Figma frames are 1440px, so the Figma numbers are kept as-is
+   inside a 1440 layer that is fitted to the 1600 frame (×1600/1440). Scale = clientWidth / 1600. */
+const FRAME_W = 1600
+const FIGMA_W = 1440
+const FIT = FRAME_W / FIGMA_W
+
+function useViewportWidth() {
+  const read = () => (typeof document === 'undefined' ? FRAME_W : document.documentElement.clientWidth)
+  const [w, setW] = useState(read)
+  useEffect(() => {
+    const on = () => setW(read())
+    on()
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return w
+}
+
+function useDesignScale() {
+  return useViewportWidth() / FRAME_W
+}
+
+function useIsDesktop() {
+  return useViewportWidth() >= 768
+}
+
+/** Absolute position with the exact Figma numbers. */
+function at(left: number, top: number, width?: number, height?: number): CSSProperties {
+  return { position: 'absolute', left, top, width, height }
+}
+
+/** Fixed 1600px frame (height = Figma height × 1600/1440), scaled to the viewport width. Children use Figma (1440) coordinates. */
+function Artboard({ height, className = '', id, children }: { height: number; className?: string; id?: string; children: ReactNode }) {
+  const s = useDesignScale()
+  const frameH = height * FIT
+  return (
+    <section id={id} className={`relative w-full overflow-hidden ${className}`} style={{ height: frameH * s }}>
+      <div className="absolute left-0 top-0" style={{ width: FRAME_W, height: frameH, transform: `scale(${s})`, transformOrigin: 'top left' }}>
+        <div className="relative" style={{ width: FIGMA_W, height, transform: `scale(${FIT})`, transformOrigin: 'top left' }}>
+          {children}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Picks the desktop artboard or the mobile layout, loads the fonts and sets the base font + colour. */
+function Responsive({ desktop, mobile }: { desktop: ReactNode; mobile: ReactNode }) {
+  useGoogleFonts()
+  return <div className="font-['Archivo',sans-serif] text-[#0E2A1E] antialiased">{useIsDesktop() ? desktop : mobile}</div>
+}
+
+/** Adds the Google Fonts stylesheet to <head> once. */
+function useGoogleFonts() {
+  useEffect(() => {
+    if (document.querySelector(`link[href="${FONT_URL}"]`)) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = FONT_URL
+    document.head.appendChild(link)
+  }, [])
+}
+
+const EASE = 'cubic-bezier(0.16,1,0.3,1)'
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Rise + scale + blur-in; replays every time the element re-enters the viewport. */
+function Reveal({ children, delay = 0, as: Tag = 'div', className = '', style }: { children: ReactNode; delay?: number; as?: ElementType; className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLElement>(null)
+  const [shown, setShown] = useState(false)
+  const [still] = useState(prefersReducedMotion)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || still) return
+    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting), { threshold: 0.15 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [still])
+  const on = still || shown
+  return (
+    <Tag
+      ref={ref}
+      className={className}
+      style={{
+        ...style,
+        opacity: on ? 1 : 0,
+        transform: on ? 'none' : 'translateY(64px) scale(0.96)',
+        filter: on ? 'none' : 'blur(12px)',
+        transition: still ? 'none' : `opacity 1100ms ${EASE} ${delay}ms, transform 1100ms ${EASE} ${delay}ms, filter 1100ms ${EASE} ${delay}ms`,
+      }}
+    >
+      {children}
+    </Tag>
+  )
+}
+
+/** Animates its content in when it mounts (give it a changing `key` to replay). */
+function Swap({ children, className = '', from = 'translateY(10px)', as: Tag = 'span' }: { children: ReactNode; className?: string; from?: string; as?: ElementType }) {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    ref.current?.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'both' })
+  }, [from])
+  return <Tag ref={ref} className={className}>{children}</Tag>
+}
+
+const BUTTON_VARIANTS = {
+  lime: { base: 'bg-[#D5F15A] text-[#0E2A1E]', sweep: 'bg-[#0E2A1E]', hover: 'text-[#D5F15A]' },
+  cream: { base: 'bg-[#F5F0E8] text-[#0E2A1E]', sweep: 'bg-[#0E2A1E]', hover: 'text-[#F5F0E8]' },
+  pine: { base: 'bg-[#0E2A1E] text-[#F5F0E8]', sweep: 'bg-[#D5F15A]', hover: 'text-[#0E2A1E]' },
+}
+
+/** Pill button: fill sweeps in from the left, label rolls up, button lifts; shrinks on click. */
+function Button({ children, variant = 'lime', href = '#join', className = '' }: { children: ReactNode; variant?: keyof typeof BUTTON_VARIANTS; href?: string; className?: string }) {
+  const v = BUTTON_VARIANTS[variant]
+  const ease = 'ease-[cubic-bezier(0.16,1,0.3,1)]'
+  return (
+    <a
+      href={href}
+      className={`group/btn relative isolate inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-full transition-[transform,box-shadow] duration-[450ms] ${ease} hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-12px_rgba(9,28,20,0.45)] active:scale-[0.97] ${v.base} ${className}`}
+    >
+      <span aria-hidden className={`absolute inset-0 -z-10 origin-left scale-x-0 transition-transform duration-[550ms] ${ease} group-hover/btn:scale-x-100 ${v.sweep}`} />
+      <span className="relative block overflow-hidden">
+        <span className={`block transition-transform duration-[550ms] ${ease} group-hover/btn:-translate-y-[105%]`}>{children}</span>
+        <span aria-hidden className={`absolute left-0 top-0 block w-full translate-y-[105%] transition-transform duration-[550ms] ${ease} group-hover/btn:translate-y-0 ${v.hover}`}>
+          {children}
+        </span>
+      </span>
+    </a>
+  )
+}
+
+/** Outline pill with a micro uppercase label (Figma "Chip/Outline"). */
+function Chip({ children, tone = 'dark', className = '' }: { children: ReactNode; tone?: 'dark' | 'light'; className?: string }) {
+  const c =
+    tone === 'dark'
+      ? 'border-[#0E2A1E] text-[#0E2A1E] hover:bg-[#0E2A1E] hover:text-[#F5F0E8]'
+      : 'border-[#F5F0E8]/55 text-[#F5F0E8] hover:bg-[#F5F0E8] hover:text-[#0E2A1E]'
+  return (
+    <span className={`inline-flex h-[34px] items-center whitespace-nowrap rounded-full border px-[14px] text-[12px] font-medium uppercase leading-[1.3] transition-colors duration-300 ${c} ${className}`}>
+      {children}
+    </span>
+  )
+}
+
+const MARQUEE_ITEMS = ['Swing. Find your game.', 'Play more. Meet more.', 'Never tee off alone again.', 'Where every round starts.']
+
+/** Dark ticker strip. Content is repeated `copies` times and slid by one copy (Web Animations API); pauses on hover. */
+function Marquee({ height = 78, size = 26, reverse = false, offset = 43, copies = 2, duration = 38000 }: { height?: number; size?: number; reverse?: boolean; offset?: number; copies?: number; duration?: number }) {
+  const track = useRef<HTMLDivElement>(null)
+  const anim = useRef<Animation>()
+  useEffect(() => {
+    if (!track.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    anim.current = track.current.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${100 / copies}%)` }], {
+      duration,
+      iterations: Infinity,
+      direction: reverse ? 'reverse' : 'normal',
+    })
+    return () => anim.current?.cancel()
+  }, [copies, duration, reverse])
+  const icon = Math.round(size * 0.846)
+  const gap = Math.round(size * 1.31)
+  const set = (k: number) => (
+    <div key={k} className="flex shrink-0 items-center" style={{ gap, paddingRight: gap }}>
+      {MARQUEE_ITEMS.map((t) => (
+        <Fragment key={t}>
+          <span className="whitespace-nowrap font-bold uppercase leading-[1.2] tracking-[-0.01em] text-[#F5F0E8]" style={{ fontSize: size }}>
+            {t}
+          </span>
+          <CopyrightIcon size={icon} color="#D5F15A" className="shrink-0" />
+        </Fragment>
+      ))}
+    </div>
+  )
+  return (
+    <div
+      className="relative flex w-full items-center overflow-hidden bg-[#091D15]"
+      style={{ height }}
+      aria-label={MARQUEE_ITEMS.join(' ')}
+      onMouseEnter={() => anim.current?.pause()}
+      onMouseLeave={() => anim.current?.play()}
+    >
+      <div ref={track} className="flex w-max" style={{ marginLeft: -offset * (size / 26) }} aria-hidden>
+        {Array.from({ length: copies }, (_, k) => set(k))}
+      </div>
+    </div>
+  )
+}
+
+type IconProps = SVGProps<SVGSVGElement> & { size?: number; stroke?: number }
+
+function CheckIcon({ size = 18, ...p }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="m4.5 9.4 3 3 6-6.8" />
+    </svg>
+  )
+}
+
+function CopyrightIcon({ size = 22, stroke, color = 'currentColor', ...p }: IconProps & { color?: string }) {
+  const sw = stroke ?? size * 0.1167
+  return (
+    <svg width={size} height={size} viewBox="0 0 60 60" fill="none" {...p}>
+      <circle cx="30" cy="30" r="24" stroke={color} strokeWidth={(sw * 60) / size} />
+      <path d="M38.5 24.5a10 10 0 1 0 0 11" stroke={color} strokeWidth={(sw * 60) / size} />
+    </svg>
+  )
+}
+
+function PlusIcon({ size = 18, ...p }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" {...p}>
+      <path d="M9 4.5v9M4.5 9h9" />
+    </svg>
+  )
+}
+
+
+### File 4 of 7: /components/templates/golf-sport-club-landing-page-links/About Us Links.tsx
+
+/**
+ * Happening — tee-time intro, featured event photo, this week's events (click to select, + to add)
+ * 100% self-contained.
+ * Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
+ */
+import { useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode, type SVGProps } from 'react'
+
+/* ---------- Fonts & images ---------- */
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap'
+const FEATURED_PHOTO = 'https://cdn.jiro.build/Golf/w1.webp'
+
+/* ---------- Content ---------- */
+const LABEL = '[ One club. Endless rounds. ]'
+const SINCE = { word: 'Since', digits: ['9', '8'] }
+const HEADING = ['There’s Always A', 'Tee Time Open.']
+const BODY = 'Golf can be competitive, but it shouldn’t feel exclusive. Our club is built around good rounds, good etiquette, and genuine connections—on and off the course.'
+const BUTTON = { label: 'See full calendar', href: '#calendar' }
+const LIVE_TAG = 'This week'
+const SUBHEADING = 'What’s Happening On The Course'
+const WEEK = '[ Oct 20 — Oct 26 ]'
+
+type Event = { day: string; date: string; title: string; meta: string; featuredMeta: string; spots: number }
+const EVENTS: Event[] = [
+  { day: 'Mon', date: '20', title: 'Ladies’ Nine', meta: '8:00 AM · Social', featuredMeta: 'Every Monday · 8:00 AM · Front nine', spots: 6 },
+  { day: 'Wed', date: '22', title: 'Short Game Clinic', meta: '6:00 PM · Lesson', featuredMeta: 'Wednesday · 6:00 PM · Practice green', spots: 4 },
+  { day: 'Thu', date: '23', title: 'Twilight Nines', meta: '5:30 PM · Social', featuredMeta: 'Every Thursday · 5:30 PM · Back nine', spots: 8 },
+  { day: 'Sat', date: '25', title: 'Saturday Scramble', meta: '7:30 AM · Event', featuredMeta: 'Saturday · 7:30 AM · Shotgun start', spots: 12 },
+]
+/** Index of the event highlighted on load (Twilight Nines in the design). */
+const DEFAULT_EVENT = 2
+
+const micro = 'text-[12px] font-medium uppercase leading-[1.3]'
+const upper = 'text-[16px] font-medium uppercase leading-[1.28] tracking-[-0.003em]'
+
+function SinceBadge() {
+  return (
+    <div className="flex items-center gap-[4px]">
+      <span className={`flex h-[40.4px] items-center rounded-full border-[1.2px] border-[#0F2A1E] px-[14px] text-[#0F2A1E] ${upper}`}>{SINCE.word}</span>
+      {SINCE.digits.map((d, n) => (
+        <span key={n} className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[#0F2A1E] text-[17px] font-medium leading-[1.3] text-[#D4F05A] transition-transform duration-500 hover:rotate-[360deg]">
+          {d}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+/** Photo with the "This week" tag and the glass card showing the selected event. */
+function Featured({ ev, className = '', compact = false }: { ev: Event; className?: string; compact?: boolean }) {
+  return (
+    <div className={`group relative overflow-hidden rounded-[22px] ${className}`}>
+      <img src={FEATURED_PHOTO} alt="Golfer teeing off beside a links bunker" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105" />
+      <span className={`absolute left-[20px] top-[20px] flex h-[30px] items-center gap-[8px] rounded-full bg-[#D4F05A] pl-[10px] pr-[14px] text-[#0F2A1E] ${micro}`}>
+        <span className="relative flex h-[8px] w-[8px]">
+          <span className="absolute inset-0 animate-ping rounded-full bg-[#0F2A1E]/60" />
+          <span className="relative h-[8px] w-[8px] rounded-full bg-[#0F2A1E]" />
+        </span>
+        {LIVE_TAG}
+      </span>
+      <div className={`absolute flex ${compact ? 'inset-x-[12px] bottom-[12px]' : 'bottom-[20px] left-[20px] right-[20px]'}`}>
+        <div className={`flex max-w-full rounded-[16px] border border-[#F5F1E8]/25 bg-[#0F2A1E]/55 text-[#F5F1E8] backdrop-blur-[12px] ${compact ? 'w-full flex-wrap items-center gap-x-[14px] gap-y-[10px] p-[14px]' : 'items-center gap-[18px] px-[20px] py-[16px]'}`}>
+          <CloverIcon size={28} className="shrink-0" />
+          <Swap as="div" key={ev.title} className={`flex min-w-0 flex-col gap-[2px] ${compact ? 'basis-[calc(100%-42px)]' : ''}`}>
+            <span className="text-[20px] font-medium leading-[1.25] tracking-[-0.01em]">{ev.title}</span>
+            <span className="text-[15px] leading-[1.45] tracking-[-0.003em] opacity-75">{ev.featuredMeta}</span>
+          </Swap>
+          <Swap key={`s${ev.title}`} className={`shrink-0 ${compact ? 'ml-[42px]' : ''} whitespace-nowrap rounded-full border border-[#F5F1E8]/50 px-[12px] py-[6px] ${micro}`}>{ev.spots} spots left</Swap>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function EventCard({ ev, active, added, onSelect, onToggle }: { ev: Event; active: boolean; added: boolean; onSelect: () => void; onToggle: () => void }) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-pressed={active}
+      onClick={onSelect}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect())}
+      className={`flex h-[112px] w-full cursor-pointer items-center gap-[16px] rounded-[18px] border p-[18px] text-left transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-16px_rgba(9,28,20,0.35)] ${
+        active ? 'border-[#0F2A1E] bg-[#0F2A1E]' : 'border-[#D9D5C7] bg-white'
+      }`}
+    >
+      <span className={`flex h-[76px] w-[64px] shrink-0 flex-col items-center justify-center rounded-[12px] text-[#0F2A1E] transition-colors duration-500 ${active ? 'bg-[#D4F05A]' : 'bg-[#E9DEC8]'}`}>
+        <span className={micro}>{ev.day}</span>
+        <span className="text-[28px] font-medium leading-[1.2] tracking-[-0.015em]">{ev.date}</span>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
+        <span className={`truncate text-[17px] font-medium leading-[1.3] tracking-[-0.005em] transition-colors duration-500 ${active ? 'text-[#F5F1E8]' : 'text-[#0F2A1E]'}`}>{ev.title}</span>
+        <span className={`text-[15px] leading-[1.45] tracking-[-0.003em] transition-colors duration-500 ${active ? 'text-[#F5F1E8]/70' : 'text-[#6F7D72]'}`}>{ev.meta}</span>
+      </span>
+      <button
+        onClick={(e) => {
+          e.stopPropagation()
+          onToggle()
+        }}
+        aria-label={added ? `Remove ${ev.title} from my calendar` : `Add ${ev.title} to my calendar`}
+        aria-pressed={added}
+        className={`flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full text-[#0F2A1E] transition-all duration-300 hover:scale-110 active:scale-95 ${
+          active || added ? 'bg-[#D4F05A]' : 'border-[1.2px] border-[#D9D5C7] hover:border-[#0F2A1E]'
+        }`}
+      >
+        <Swap key={String(added)} from="translateY(60%)">{added ? <CheckIcon size={16} /> : <PlusIcon size={16} />}</Swap>
+      </button>
+    </div>
+  )
+}
+
+function useEvents() {
+  const [active, setActive] = useState(DEFAULT_EVENT)
+  const [added, setAdded] = useState<Set<number>>(new Set())
+  const toggle = (i: number) =>
+    setAdded((s) => {
+      const n = new Set(s)
+      if (n.has(i)) n.delete(i)
+      else n.add(i)
+      return n
+    })
+  return { active, setActive, added, toggle }
+}
+
+function HappeningDesktop() {
+  const { active, setActive, added, toggle } = useEvents()
+  return (
+    <Artboard id="happening" height={926} className="bg-[#F5F1E8]">
+      <div className="relative h-[926px] w-[1440px] bg-[#F5F1E8] text-[#0F2A1E]">
+        <Reveal as="p" style={at(48, 72)} className={`whitespace-nowrap text-[#2E8E5A] ${upper}`}>{LABEL}</Reveal>
+        <Reveal style={at(1227.6, 62)} delay={100}><SinceBadge /></Reveal>
+        <div style={at(48, 124, 1344, 1)} className="bg-[#D9D5C7]" />
+
+        <Reveal as="h2" style={at(48, 168, 560)} delay={150} className="text-[72px] font-bold leading-[0.96] tracking-[-0.04em]">
+          {HEADING.map((l) => <span key={l} className="block whitespace-nowrap">{l}</span>)}
+        </Reveal>
+        <Reveal as="p" style={at(48, 334, 520)} delay={250} className="text-[22px] leading-[1.3] tracking-[-0.01em] text-[#6F7D72]">{BODY}</Reveal>
+        <Reveal style={at(48, 457)} delay={320}>
+          <Button variant="pine" href={BUTTON.href} className="h-[64px] px-[32px] text-[17px] font-medium leading-[1.3] tracking-[-0.005em]">{BUTTON.label}</Button>
+        </Reveal>
+
+        <Reveal style={at(680, 168, 712, 470)} delay={200}>
+          <Featured ev={EVENTS[active]} className="h-[470px] w-[712px]" />
+        </Reveal>
+
+        <Reveal as="h3" style={at(48, 690)} className="whitespace-nowrap text-[28px] font-medium leading-[1.2] tracking-[-0.015em]">{SUBHEADING}</Reveal>
+        <Reveal as="p" style={at(1192, 696, 200)} delay={100} className={`text-right text-[#2E8E5A] ${upper}`}>{WEEK}</Reveal>
+
+        {EVENTS.map((ev, i) => (
+          <Reveal key={ev.title} style={at(48 + i * 340, 754, 324, 112)} delay={i * 100}>
+            <EventCard ev={ev} active={i === active} added={added.has(i)} onSelect={() => setActive(i)} onToggle={() => toggle(i)} />
+          </Reveal>
+        ))}
+      </div>
+    </Artboard>
+  )
+}
+
+function HappeningMobile() {
+  const { active, setActive, added, toggle } = useEvents()
+  return (
+    <section id="happening" className="bg-[#F5F1E8] px-5 py-14 text-[#0F2A1E]">
+      <div className="flex items-center justify-between gap-3 border-b border-[#D9D5C7] pb-5">
+        <p className="text-[13px] font-medium uppercase text-[#2E8E5A]">{LABEL}</p>
+        <div className="origin-right scale-[0.85]"><SinceBadge /></div>
+      </div>
+      <Reveal as="h2" className="mt-8 text-[44px] font-bold leading-[0.96] tracking-[-0.04em]">{HEADING.join(' ')}</Reveal>
+      <Reveal as="p" delay={100} className="mt-5 text-[18px] leading-[1.35] tracking-[-0.01em] text-[#6F7D72]">{BODY}</Reveal>
+      <Reveal className="mt-7">
+        <Button variant="pine" href={BUTTON.href} className="h-[56px] px-7 text-[16px] font-medium">{BUTTON.label}</Button>
+      </Reveal>
+      <Reveal className="mt-10">
+        <Featured ev={EVENTS[active]} compact className="aspect-[4/5] w-full" />
+      </Reveal>
+      <div className="mt-12 flex items-end justify-between gap-3">
+        <h3 className="text-[24px] font-medium leading-[1.2] tracking-[-0.015em]">{SUBHEADING}</h3>
+        <p className="shrink-0 text-[12px] font-medium uppercase text-[#2E8E5A]">{WEEK}</p>
+      </div>
+      <div className="mt-6 flex flex-col gap-3">
+        {EVENTS.map((ev, i) => (
+          <Reveal key={ev.title} delay={i * 80}>
+            <EventCard ev={ev} active={i === active} added={added.has(i)} onSelect={() => setActive(i)} onToggle={() => toggle(i)} />
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default function Happening() {
+  return <Responsive desktop={<HappeningDesktop />} mobile={<HappeningMobile />} />
+}
+
+/* ------------------------------------------------------------------
+   Section-local helpers — kept in this file so the section is 100% self-contained
+   ------------------------------------------------------------------ */
+
+/* Desktop frame: 1600px wide. The Figma frames are 1440px, so the Figma numbers are kept as-is
+   inside a 1440 layer that is fitted to the 1600 frame (×1600/1440). Scale = clientWidth / 1600. */
+const FRAME_W = 1600
+const FIGMA_W = 1440
+const FIT = FRAME_W / FIGMA_W
+
+function useViewportWidth() {
+  const read = () => (typeof document === 'undefined' ? FRAME_W : document.documentElement.clientWidth)
+  const [w, setW] = useState(read)
+  useEffect(() => {
+    const on = () => setW(read())
+    on()
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return w
+}
+
+function useDesignScale() {
+  return useViewportWidth() / FRAME_W
+}
+
+function useIsDesktop() {
+  return useViewportWidth() >= 768
+}
+
+/** Absolute position with the exact Figma numbers. */
+function at(left: number, top: number, width?: number, height?: number): CSSProperties {
+  return { position: 'absolute', left, top, width, height }
+}
+
+/** Fixed 1600px frame (height = Figma height × 1600/1440), scaled to the viewport width. Children use Figma (1440) coordinates. */
+function Artboard({ height, className = '', id, children }: { height: number; className?: string; id?: string; children: ReactNode }) {
+  const s = useDesignScale()
+  const frameH = height * FIT
+  return (
+    <section id={id} className={`relative w-full overflow-hidden ${className}`} style={{ height: frameH * s }}>
+      <div className="absolute left-0 top-0" style={{ width: FRAME_W, height: frameH, transform: `scale(${s})`, transformOrigin: 'top left' }}>
+        <div className="relative" style={{ width: FIGMA_W, height, transform: `scale(${FIT})`, transformOrigin: 'top left' }}>
+          {children}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Picks the desktop artboard or the mobile layout, loads the fonts and sets the base font + colour. */
+function Responsive({ desktop, mobile }: { desktop: ReactNode; mobile: ReactNode }) {
+  useGoogleFonts()
+  return <div className="font-['Archivo',sans-serif] text-[#0F2A1E] antialiased">{useIsDesktop() ? desktop : mobile}</div>
+}
+
+/** Adds the Google Fonts stylesheet to <head> once. */
+function useGoogleFonts() {
+  useEffect(() => {
+    if (document.querySelector(`link[href="${FONT_URL}"]`)) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = FONT_URL
+    document.head.appendChild(link)
+  }, [])
+}
+
+const EASE = 'cubic-bezier(0.16,1,0.3,1)'
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Rise + scale + blur-in; replays every time the element re-enters the viewport. */
+function Reveal({ children, delay = 0, as: Tag = 'div', className = '', style }: { children: ReactNode; delay?: number; as?: ElementType; className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLElement>(null)
+  const [shown, setShown] = useState(false)
+  const [still] = useState(prefersReducedMotion)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || still) return
+    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting), { threshold: 0.15 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [still])
+  const on = still || shown
+  return (
+    <Tag
+      ref={ref}
+      className={className}
+      style={{
+        ...style,
+        opacity: on ? 1 : 0,
+        transform: on ? 'none' : 'translateY(64px) scale(0.96)',
+        filter: on ? 'none' : 'blur(12px)',
+        transition: still ? 'none' : `opacity 1100ms ${EASE} ${delay}ms, transform 1100ms ${EASE} ${delay}ms, filter 1100ms ${EASE} ${delay}ms`,
+      }}
+    >
+      {children}
+    </Tag>
+  )
+}
+
+/** Animates its content in when it mounts (give it a changing `key` to replay). */
+function Swap({ children, className = '', from = 'translateY(10px)', as: Tag = 'span' }: { children: ReactNode; className?: string; from?: string; as?: ElementType }) {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    ref.current?.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'both' })
+  }, [from])
+  return <Tag ref={ref} className={className}>{children}</Tag>
+}
+
+const BUTTON_VARIANTS = {
+  lime: { base: 'bg-[#D4F05A] text-[#0F2A1E]', sweep: 'bg-[#0F2A1E]', hover: 'text-[#D4F05A]' },
+  cream: { base: 'bg-[#F5F1E8] text-[#0F2A1E]', sweep: 'bg-[#0F2A1E]', hover: 'text-[#F5F1E8]' },
+  pine: { base: 'bg-[#0F2A1E] text-[#F5F1E8]', sweep: 'bg-[#D4F05A]', hover: 'text-[#0F2A1E]' },
+}
+
+/** Pill button: fill sweeps in from the left, label rolls up, button lifts; shrinks on click. */
+function Button({ children, variant = 'lime', href = '#join', className = '' }: { children: ReactNode; variant?: keyof typeof BUTTON_VARIANTS; href?: string; className?: string }) {
+  const v = BUTTON_VARIANTS[variant]
+  const ease = 'ease-[cubic-bezier(0.16,1,0.3,1)]'
+  return (
+    <a
+      href={href}
+      className={`group/btn relative isolate inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-full transition-[transform,box-shadow] duration-[450ms] ${ease} hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-12px_rgba(9,28,20,0.45)] active:scale-[0.97] ${v.base} ${className}`}
+    >
+      <span aria-hidden className={`absolute inset-0 -z-10 origin-left scale-x-0 transition-transform duration-[550ms] ${ease} group-hover/btn:scale-x-100 ${v.sweep}`} />
+      <span className="relative block overflow-hidden">
+        <span className={`block transition-transform duration-[550ms] ${ease} group-hover/btn:-translate-y-[105%]`}>{children}</span>
+        <span aria-hidden className={`absolute left-0 top-0 block w-full translate-y-[105%] transition-transform duration-[550ms] ${ease} group-hover/btn:translate-y-0 ${v.hover}`}>
+          {children}
+        </span>
+      </span>
+    </a>
+  )
+}
+
+type IconProps = SVGProps<SVGSVGElement> & { size?: number; stroke?: number }
+
+function CheckIcon({ size = 18, ...p }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="m4.5 9.4 3 3 6-6.8" />
+    </svg>
+  )
+}
+
+function CloverIcon({ size = 30, color = '#D4F05A', ...p }: IconProps & { color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 30 30" fill={color} {...p}>
+      <circle cx="10.25" cy="10.25" r="5.25" />
+      <circle cx="19.75" cy="10.25" r="5.25" />
+      <circle cx="10.25" cy="19.75" r="5.25" />
+      <circle cx="19.75" cy="19.75" r="5.25" />
+    </svg>
+  )
+}
+
+function PlusIcon({ size = 18, ...p }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" {...p}>
+      <path d="M9 4.5v9M4.5 9h9" />
+    </svg>
+  )
+}
+
+
+### File 5 of 7: /components/templates/golf-sport-club-landing-page-links/Level Links.tsx
+
+/**
+ * Levels — level accordion, swing assessment, testimonial carousel
+ * 100% self-contained.
+ * Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
+ */
+import { useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode, type SVGProps } from 'react'
+
+/* ---------- Fonts & images ---------- */
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap'
+const PHOTO = 'https://cdn.jiro.build/Golf/l1.webp'
+/** Testimonial avatars (full-body portraits, zoomed in on the face). */
+const MAYA = 'https://cdn.jiro.build/Golf/t4.webp'
+const DANIEL = 'https://cdn.jiro.build/Golf/t5.webp'
+const PRIYA = 'https://cdn.jiro.build/Golf/t2.webp'
+
+/* ---------- Content ---------- */
+const LABEL = '[ Choose your level ]'
+const LINE_1 = ['Golf', 'is a journey.']
+const LINE_2 = 'Your handicap is where the journey begins.'
+const LEVELS = [
+  { title: 'Beginner', description: 'New to the game? Start with relaxed nine-hole rounds, range basics, and partners who remember their first swing.' },
+  { title: 'Weekend Player', description: 'Ready to improve? Play more regular rounds, sharpen your short game, and test yourself against new partners.' },
+  { title: 'Competitor', description: 'Chasing a single-figure handicap? Join match play ladders, monthly medals, and pro-led strategy sessions.' },
+]
+const DEFAULT_LEVEL = 1
+const QUESTION = 'Not Sure About Your Level?'
+const NOTE = 'Take our quick swing assessment and we’ll help you find the right group.'
+const LINK = { label: 'Learn More', href: '#assessment' }
+const BUTTON = 'View Programs'
+const TESTIMONIALS = [
+  { name: 'Maya Lindqvist', avatar: MAYA, quote: '“The easiest way to play regularly. I’ve met great people and taken six shots off my handicap.”' },
+  { name: 'Daniel Okafor', avatar: DANIEL, quote: '“I moved here knowing nobody. Now I have a regular Saturday four-ball and a lot of new friends.”' },
+  { name: 'Priya Shah', avatar: PRIYA, quote: '“Small clinics where the pro actually watches your swing. My short game finally clicked.”' },
+]
+const TESTIMONIAL_MS = 6000
+
+const heading = 'text-[50px] font-medium leading-[1.08] tracking-[-0.03em]'
+const name = 'text-[20px] font-medium leading-[1.25] tracking-[-0.01em]'
+
+/** Progress ring that fills over TESTIMONIAL_MS (Web Animations API, restarts when `k` changes). */
+function Ring({ k }: { k: number }) {
+  const ref = useRef<SVGCircleElement>(null)
+  useEffect(() => {
+    const a = ref.current?.animate([{ strokeDashoffset: 69.1 }, { strokeDashoffset: 0 }], { duration: TESTIMONIAL_MS, easing: 'linear', fill: 'both' })
+    return () => a?.cancel()
+  }, [k])
+  return (
+    <svg width="22" height="22" viewBox="0 0 26 26" className="-rotate-90" aria-hidden>
+      <circle cx="13" cy="13" r="11" fill="none" stroke="rgba(212,240,90,.25)" strokeWidth="2.4" />
+      <circle ref={ref} cx="13" cy="13" r="11" fill="none" stroke="#D5F05A" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="69.1" strokeDashoffset="69.1" />
+    </svg>
+  )
+}
+
+function Testimonial({ className = '' }: { className?: string }) {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    const t = window.setTimeout(() => setI((n) => (n + 1) % TESTIMONIALS.length), TESTIMONIAL_MS)
+    return () => window.clearTimeout(t)
+  }, [i])
+  const t = TESTIMONIALS[i]
+  return (
+    <figure
+      className={`flex cursor-pointer flex-col gap-[22px] rounded-[18px] border border-[#F4F0E8]/30 bg-[#F4F0E8]/[0.14] px-[24px] py-[22px] text-[#F4F0E8] backdrop-blur-[14px] ${className}`}
+      onClick={() => setI((n) => (n + 1) % TESTIMONIALS.length)}
+    >
+      <Swap as="div" key={i} className="flex h-[44px] items-center gap-[14px]">
+        <span className="block h-[44px] w-[44px] shrink-0 overflow-hidden rounded-[8px] bg-[#E9DFC8]">
+          <img src={t.avatar} alt="" className="h-full w-full object-cover" style={{ transform: 'scale(2.2)', transformOrigin: '50% 12%' }} />
+        </span>
+        <figcaption className={`flex-1 ${name}`}>{t.name}</figcaption>
+        <span className="text-[15px] leading-[1.45] opacity-70">{i + 1}/{TESTIMONIALS.length}</span>
+        <Ring k={i} />
+      </Swap>
+      <Swap as="blockquote" key={`q${i}`} className="min-h-[40px] text-[16px] font-medium uppercase leading-[1.28] tracking-[-0.003em]">{t.quote}</Swap>
+    </figure>
+  )
+}
+
+function LevelList({ width = 520 }: { width?: number }) {
+  const [active, setActive] = useState(DEFAULT_LEVEL)
+  return (
+    <ul style={{ width }} className="max-w-full">
+      {LEVELS.map((l, i) => {
+        const open = i === active
+        return (
+          <li key={l.title} className={i > 0 ? 'border-t border-[#F4F0E8]/15' : ''}>
+            <button
+              onClick={() => setActive(i)}
+              onMouseEnter={() => setActive(i)}
+              aria-expanded={open}
+              className={`relative flex w-full flex-col items-start justify-start overflow-hidden text-left transition-[height,padding] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${open ? 'pl-[18px]' : 'pl-0'}`}
+              style={{ height: open ? 123 : 69 }}
+            >
+              <span className={`absolute left-0 top-0 w-[2px] bg-[#D5F05A] transition-all duration-700 ${open ? 'h-full' : 'h-0'}`} />
+              <span className={`block pt-[22px] ${name} transition-colors duration-500 ${open ? 'text-[#D5F05A]' : 'text-[#F4F0E8]/30 hover:text-[#F4F0E8]/60'}`}>{l.title}</span>
+              <span className={`mt-[10px] block text-[15px] leading-[1.45] tracking-[-0.003em] text-[#F4F0E8]/70 transition-opacity duration-500 ${open ? 'opacity-100 delay-150' : 'opacity-0'}`}>
+                {l.description}
+              </span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function Content({ mobile = false }: { mobile?: boolean }) {
+  return (
+    <>
+      <Reveal as="p" className="text-[12px] font-medium uppercase leading-[1.3]">{LABEL}</Reveal>
+      <div className="h-[40px] shrink-0" />
+      <Reveal as="h2" delay={150} className={mobile ? 'w-full' : ''}>
+        <span className={`flex items-center gap-[12px] ${heading}`}>
+          {LINE_1[0]}
+          <GolfBallIcon className="shrink-0 animate-[spin_10s_linear_infinite]" />
+          {LINE_1[1]}
+        </span>
+        <span className={`block opacity-[0.38] ${mobile ? 'w-full' : 'w-[487px]'} ${heading}`}>{LINE_2}</span>
+      </Reveal>
+    </>
+  )
+}
+
+function LevelsDesktop() {
+  return (
+    <Artboard id="levels" height={860} className="bg-white">
+      <div className="px-[24px]">
+        <div className="relative h-[860px] w-[1392px] overflow-hidden rounded-[26px] bg-[linear-gradient(143.13deg,#091C14_14.29%,#14402F_85.71%)] text-[#F4F0E8]">
+          <img src={PHOTO} alt="Golfer walking the fairway with his putter" style={at(696, 0, 696, 860)} className="object-cover" />
+          <div style={at(696, 0, 696, 860)} className="bg-[linear-gradient(180deg,rgba(9,28,20,0.35)_0%,rgba(9,28,20,0)_30%,rgba(9,28,20,0)_62%,rgba(9,28,20,0.75)_100%)]" />
+          <Reveal style={at(1003.5, 50, 81, 30)}><Logo /></Reveal>
+
+          <div style={at(72, 72, 560, 750)} className="flex flex-col items-start">
+            <Content />
+            <div className="h-[40px] shrink-0" />
+            <LevelList />
+            <div className="h-[36px] shrink-0" />
+            <Reveal as="p" className={name}>{QUESTION}</Reveal>
+            <div className="h-[12px] shrink-0" />
+            <Reveal as="p" delay={80} className="w-[520px] text-[14px] font-medium uppercase leading-[1.4] opacity-75">{NOTE}</Reveal>
+            <TextLink href={LINK.href} underlined className="text-[17px] font-medium leading-[1.3] tracking-[-0.005em] text-[#D5F05A]">{LINK.label}</TextLink>
+            <div className="h-[30px] shrink-0" />
+            <Reveal>
+              <Button variant="cream" href="#programs" className="h-[64px] px-[32px] text-[17px] font-medium leading-[1.3] tracking-[-0.005em]">{BUTTON}</Button>
+            </Reveal>
+          </div>
+
+          <Reveal style={at(774, 660, 540, 152)} delay={200}>
+            <Testimonial className="h-[152px] w-[540px]" />
+          </Reveal>
+        </div>
+      </div>
+    </Artboard>
+  )
+}
+
+function LevelsMobile() {
+  return (
+    <section id="levels" className="bg-white px-3">
+      <div className="overflow-hidden rounded-[20px] bg-[linear-gradient(160deg,#091C14_14%,#14402F_86%)] text-[#F4F0E8]">
+        <div className="flex flex-col items-start px-5 pb-10 pt-10 [&_h2_span]:!text-[34px]">
+          <Content mobile />
+          <div className="h-6" />
+          <LevelList width={600} />
+          <p className={`mt-8 ${name}`}>{QUESTION}</p>
+          <p className="mt-3 text-[13px] font-medium uppercase leading-[1.4] opacity-75">{NOTE}</p>
+          <TextLink href={LINK.href} underlined className="mt-1 text-[16px] font-medium text-[#D5F05A]">{LINK.label}</TextLink>
+          <Button variant="cream" href="#programs" className="mt-7 h-[56px] px-7 text-[16px] font-medium">{BUTTON}</Button>
+        </div>
+        <div className="relative px-4 pb-4 pt-[300px]">
+          <img src={PHOTO} alt="Golfer walking the fairway with his putter" className="absolute inset-0 h-full w-full object-cover object-[70%_20%]" />
+          <div className="absolute inset-x-0 top-8 flex justify-center"><Logo /></div>
+          <Testimonial className="relative" />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default function Levels() {
+  return <Responsive desktop={<LevelsDesktop />} mobile={<LevelsMobile />} />
+}
+
+/* ------------------------------------------------------------------
+   Section-local helpers — kept in this file so the section is 100% self-contained
+   ------------------------------------------------------------------ */
+
+/* Desktop frame: 1600px wide. The Figma frames are 1440px, so the Figma numbers are kept as-is
+   inside a 1440 layer that is fitted to the 1600 frame (×1600/1440). Scale = clientWidth / 1600. */
+const FRAME_W = 1600
+const FIGMA_W = 1440
+const FIT = FRAME_W / FIGMA_W
+
+function useViewportWidth() {
+  const read = () => (typeof document === 'undefined' ? FRAME_W : document.documentElement.clientWidth)
+  const [w, setW] = useState(read)
+  useEffect(() => {
+    const on = () => setW(read())
+    on()
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return w
+}
+
+function useDesignScale() {
+  return useViewportWidth() / FRAME_W
+}
+
+function useIsDesktop() {
+  return useViewportWidth() >= 768
+}
+
+/** Absolute position with the exact Figma numbers. */
+function at(left: number, top: number, width?: number, height?: number): CSSProperties {
+  return { position: 'absolute', left, top, width, height }
+}
+
+/** Fixed 1600px frame (height = Figma height × 1600/1440), scaled to the viewport width. Children use Figma (1440) coordinates. */
+function Artboard({ height, className = '', id, children }: { height: number; className?: string; id?: string; children: ReactNode }) {
+  const s = useDesignScale()
+  const frameH = height * FIT
+  return (
+    <section id={id} className={`relative w-full overflow-hidden ${className}`} style={{ height: frameH * s }}>
+      <div className="absolute left-0 top-0" style={{ width: FRAME_W, height: frameH, transform: `scale(${s})`, transformOrigin: 'top left' }}>
+        <div className="relative" style={{ width: FIGMA_W, height, transform: `scale(${FIT})`, transformOrigin: 'top left' }}>
+          {children}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Picks the desktop artboard or the mobile layout, loads the fonts and sets the base font + colour. */
+function Responsive({ desktop, mobile }: { desktop: ReactNode; mobile: ReactNode }) {
+  useGoogleFonts()
+  return <div className="font-['Archivo',sans-serif] text-[#0F2B1F] antialiased">{useIsDesktop() ? desktop : mobile}</div>
+}
+
+/** Adds the Google Fonts stylesheet to <head> once. */
+function useGoogleFonts() {
+  useEffect(() => {
+    if (document.querySelector(`link[href="${FONT_URL}"]`)) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = FONT_URL
+    document.head.appendChild(link)
+  }, [])
+}
+
+const EASE = 'cubic-bezier(0.16,1,0.3,1)'
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Rise + scale + blur-in; replays every time the element re-enters the viewport. */
+function Reveal({ children, delay = 0, as: Tag = 'div', className = '', style }: { children: ReactNode; delay?: number; as?: ElementType; className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLElement>(null)
+  const [shown, setShown] = useState(false)
+  const [still] = useState(prefersReducedMotion)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || still) return
+    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting), { threshold: 0.15 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [still])
+  const on = still || shown
+  return (
+    <Tag
+      ref={ref}
+      className={className}
+      style={{
+        ...style,
+        opacity: on ? 1 : 0,
+        transform: on ? 'none' : 'translateY(64px) scale(0.96)',
+        filter: on ? 'none' : 'blur(12px)',
+        transition: still ? 'none' : `opacity 1100ms ${EASE} ${delay}ms, transform 1100ms ${EASE} ${delay}ms, filter 1100ms ${EASE} ${delay}ms`,
+      }}
+    >
+      {children}
+    </Tag>
+  )
+}
+
+/** Animates its content in when it mounts (give it a changing `key` to replay). */
+function Swap({ children, className = '', from = 'translateY(10px)', as: Tag = 'span' }: { children: ReactNode; className?: string; from?: string; as?: ElementType }) {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    ref.current?.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'both' })
+  }, [from])
+  return <Tag ref={ref} className={className}>{children}</Tag>
+}
+
+const BUTTON_VARIANTS = {
+  lime: { base: 'bg-[#D5F05A] text-[#0F2B1F]', sweep: 'bg-[#0F2B1F]', hover: 'text-[#D5F05A]' },
+  cream: { base: 'bg-[#F4F0E8] text-[#0F2B1F]', sweep: 'bg-[#0F2B1F]', hover: 'text-[#F4F0E8]' },
+  pine: { base: 'bg-[#0F2B1F] text-[#F4F0E8]', sweep: 'bg-[#D5F05A]', hover: 'text-[#0F2B1F]' },
+}
+
+/** Pill button: fill sweeps in from the left, label rolls up, button lifts; shrinks on click. */
+function Button({ children, variant = 'lime', href = '#join', className = '' }: { children: ReactNode; variant?: keyof typeof BUTTON_VARIANTS; href?: string; className?: string }) {
+  const v = BUTTON_VARIANTS[variant]
+  const ease = 'ease-[cubic-bezier(0.16,1,0.3,1)]'
+  return (
+    <a
+      href={href}
+      className={`group/btn relative isolate inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-full transition-[transform,box-shadow] duration-[450ms] ${ease} hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-12px_rgba(9,28,20,0.45)] active:scale-[0.97] ${v.base} ${className}`}
+    >
+      <span aria-hidden className={`absolute inset-0 -z-10 origin-left scale-x-0 transition-transform duration-[550ms] ${ease} group-hover/btn:scale-x-100 ${v.sweep}`} />
+      <span className="relative block overflow-hidden">
+        <span className={`block transition-transform duration-[550ms] ${ease} group-hover/btn:-translate-y-[105%]`}>{children}</span>
+        <span aria-hidden className={`absolute left-0 top-0 block w-full translate-y-[105%] transition-transform duration-[550ms] ${ease} group-hover/btn:translate-y-0 ${v.hover}`}>
+          {children}
+        </span>
+      </span>
+    </a>
+  )
+}
+
+/** Link whose underline grows from the left on hover. `underlined` keeps a resting underline (Figma style). */
+function TextLink({ children, href = '#', className = '', underlined = false }: { children: ReactNode; href?: string; className?: string; underlined?: boolean }) {
+  const grow =
+    'bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat transition-[background-size] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[length:100%_1px]'
+  const rest = 'underline decoration-1 underline-offset-[0.14em] hover:decoration-2'
+  return (
+    <a href={href} className={`inline-block ${underlined ? rest : grow} ${className}`}>
+      {children}
+    </a>
+  )
+}
+
+function Logo({ className = '' }: { className?: string }) {
+  return (
+    <a href="#top" aria-label="Links — home" className={`inline-flex text-[30px] font-bold leading-none tracking-[-0.05em] ${className}`}>
+      <span className="text-[#F4F0E8]">Links</span>
+      <span className="text-[#D5F05A]">.</span>
+    </a>
+  )
+}
+
+type IconProps = SVGProps<SVGSVGElement> & { size?: number; stroke?: number }
+
+const DIMPLES = [
+  [13.8, 13.8], [21.47, 10.92], [29.13, 13.8], [11.88, 21.47], [19.55, 19.55],
+  [27.22, 21.47], [31.05, 28.17], [15.72, 29.13], [23.38, 28.17], [21.47, 34.88],
+]
+function GolfBallIcon({ size = 46, ...p }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 46 46" {...p}>
+      <circle cx="23" cy="23" r="19.17" fill="#D5F05A" />
+      {DIMPLES.map(([x, y], i) => (
+        <circle key={i} cx={x + 1.535} cy={y + 1.535} r="1.535" fill="#9FBE2A" />
+      ))}
+    </svg>
+  )
+}
+
+
+### File 6 of 7: /components/templates/golf-sport-club-landing-page-links/Team Links.tsx
+
+/**
+ * Pros — meet our pros grid with hover bios
+ * 100% self-contained.
+ * Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
+ */
+import { useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode, type SVGProps } from 'react'
+
+/* ---------- Fonts & images ---------- */
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap'
+
+/* ---------- Content ---------- */
+const LABEL = '[ Meet our pros ]'
+const HEADING = ['Five pros. One goal:', 'a better round for you.']
+const BODY = 'Whether you’re picking up a club for the first time or chasing a lower handicap, there’s always a pro ready to help.'
+const BUTTON = { label: 'Book a lesson', href: '#book' }
+
+type Pro = { name: string; meta: string; tag: string; photo: string; bio: string; href: string }
+const PROS: Pro[] = [
+  { name: 'Marcus Hale', meta: 'Long game & driving · Napa', tag: '01 · Head pro', photo: 'https://cdn.jiro.build/Golf/t1.webp', href: '#book', bio: 'Former college captain who adds yards without wrecking your swing.' },
+  { name: 'Sienna Ward', meta: 'Short game & putting · Scottsdale', tag: '02', photo: 'https://cdn.jiro.build/Golf/t2.webp', href: '#book', bio: 'Turns three-putts into tap-ins with simple, repeatable routines.' },
+  { name: 'Theo Carvalho', meta: 'Juniors & beginners · Austin', tag: '03', photo: 'https://cdn.jiro.build/Golf/t3.webp', href: '#book', bio: 'Patient first-lesson coach. Most students play nine within a month.' },
+  { name: 'Ana Ruiz', meta: 'Course strategy · Charleston', tag: '04', photo: 'https://cdn.jiro.build/Golf/t4.webp', href: '#book', bio: 'Smarter targets and club choice that cut shots without a new swing.' },
+  { name: 'Jordan Mensah', meta: 'Swing rebuilds · Monterey', tag: '05', photo: 'https://cdn.jiro.build/Golf/t5.webp', href: '#book', bio: 'Video-led rebuilds for players stuck on a plateau they can’t break.' },
+]
+
+/* Grid positions inside the 1344 × 760 grid (Figma). */
+const GRID = [
+  { left: 0, top: 0, w: 520, h: 760 },
+  { left: 536, top: 0, w: 396, h: 372 },
+  { left: 948, top: 0, w: 396, h: 372 },
+  { left: 536, top: 388, w: 396, h: 372 },
+  { left: 948, top: 388, w: 396, h: 372 },
+]
+
+const micro = 'text-[12px] font-medium uppercase leading-[1.3]'
+
+/** Photo card with number tag and a glass label; hovering zooms the photo and reveals a short bio. */
+function ProCard({ p, featured = false, className = '' }: { p: Pro; featured?: boolean; className?: string }) {
+  return (
+    <a href={p.href} className={`group relative block overflow-hidden rounded-[22px] bg-[#EDE8DC] ${className}`}>
+      <img src={p.photo} alt={`${p.name}, golf pro`} className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]" />
+      <span className={`absolute left-[16px] top-[16px] rounded-full px-[10px] py-[5px] ${micro} ${featured ? 'bg-[#D4F05A] text-[#0F2B1E]' : 'bg-[#0F2B1E] text-[#D4F05A]'}`}>{p.tag}</span>
+      <div className="absolute inset-x-[16px] bottom-[14px] rounded-[14px] border border-white/[0.22] bg-[#0F2B1E]/60 py-[12px] pl-[16px] pr-[12px] text-[#F5F1E9] backdrop-blur-[11px]">
+        <div className="flex items-center gap-[12px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+            <span className={`font-medium ${featured ? 'text-[28px] leading-[1.2] tracking-[-0.015em]' : 'text-[20px] leading-[1.25] tracking-[-0.01em]'}`}>{p.name}</span>
+            <span className="truncate text-[15px] leading-[1.45] tracking-[-0.003em] opacity-70">{p.meta}</span>
+          </div>
+          <span className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[#D4F05A] text-[#0F2B1E]">
+            <ArrowIcon size={16} className="group-hover:translate-x-[3px] group-hover:-rotate-45" />
+          </span>
+        </div>
+        <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr]">
+          <p className="overflow-hidden text-[14px] leading-[1.4] opacity-85">
+            <span className="block pr-[48px] pt-[8px]">{p.bio}</span>
+          </p>
+        </div>
+      </div>
+    </a>
+  )
+}
+
+function ProsDesktop() {
+  return (
+    <Artboard id="pros" height={1189} className="bg-[#F5F1E9]">
+      <div className="relative h-[1189px] w-[1440px] bg-[#F5F1E9] text-[#0F2B1E]">
+        {/* Header (Figma: padding 110/48, row aligned to bottom) */}
+        <div style={at(48, 110, 1344, 161)} className="flex items-end justify-between">
+          <div className="flex w-[480px] flex-col gap-[20px]">
+            <Reveal as="p" className="text-[16px] font-medium uppercase leading-[1.28] tracking-[-0.003em] text-[#2F8E5A]">{LABEL}</Reveal>
+            <Reveal as="h2" delay={150} className="text-[50px] font-medium leading-[1.08] tracking-[-0.03em]">
+              {HEADING.map((l) => <span key={l} className="block whitespace-nowrap">{l}</span>)}
+            </Reveal>
+          </div>
+          <div className="flex w-[400px] flex-col items-end gap-[22px]">
+            <Reveal as="p" delay={200} className="text-right text-[17px] leading-[1.45] tracking-[-0.005em] text-[#6F7D72]">{BODY}</Reveal>
+            <Reveal delay={280}>
+              <Button variant="pine" href={BUTTON.href} className="h-[64px] px-[32px] text-[17px] font-medium leading-[1.3] tracking-[-0.005em]">{BUTTON.label}</Button>
+            </Reveal>
+          </div>
+        </div>
+
+        {/* Grid */}
+        <div style={at(48, 319, 1344, 760)}>
+          {PROS.map((p, i) => {
+            const g = GRID[i]
+            return (
+              <Reveal key={p.name} style={at(g.left, g.top, g.w, g.h)} delay={i * 100}>
+                <ProCard p={p} featured={i === 0} className="h-full w-full" />
+              </Reveal>
+            )
+          })}
+        </div>
+      </div>
+    </Artboard>
+  )
+}
+
+function ProsMobile() {
+  return (
+    <section id="pros" className="bg-[#F5F1E9] px-5 py-16 text-[#0F2B1E]">
+      <Reveal as="p" className="text-[14px] font-medium uppercase text-[#2F8E5A]">{LABEL}</Reveal>
+      <Reveal as="h2" delay={120} className="mt-4 text-[36px] font-medium leading-[1.08] tracking-[-0.03em]">{HEADING.join(' ')}</Reveal>
+      <Reveal as="p" delay={180} className="mt-5 text-[17px] leading-[1.45] text-[#6F7D72]">{BODY}</Reveal>
+      <Reveal className="mt-6">
+        <Button variant="pine" href={BUTTON.href} className="h-[56px] px-7 text-[16px] font-medium">{BUTTON.label}</Button>
+      </Reveal>
+      <div className="mt-10 flex flex-col gap-4">
+        {PROS.map((p, i) => (
+          <Reveal key={p.name} delay={i * 80}>
+            <ProCard p={p} featured={i === 0} className={`w-full ${i === 0 ? 'aspect-[4/5]' : 'aspect-[396/372]'}`} />
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default function Pros() {
+  return <Responsive desktop={<ProsDesktop />} mobile={<ProsMobile />} />
+}
+
+/* ------------------------------------------------------------------
+   Section-local helpers — kept in this file so the section is 100% self-contained
+   ------------------------------------------------------------------ */
+
+/* Desktop frame: 1600px wide. The Figma frames are 1440px, so the Figma numbers are kept as-is
+   inside a 1440 layer that is fitted to the 1600 frame (×1600/1440). Scale = clientWidth / 1600. */
+const FRAME_W = 1600
+const FIGMA_W = 1440
+const FIT = FRAME_W / FIGMA_W
+
+function useViewportWidth() {
+  const read = () => (typeof document === 'undefined' ? FRAME_W : document.documentElement.clientWidth)
+  const [w, setW] = useState(read)
+  useEffect(() => {
+    const on = () => setW(read())
+    on()
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return w
+}
+
+function useDesignScale() {
+  return useViewportWidth() / FRAME_W
+}
+
+function useIsDesktop() {
+  return useViewportWidth() >= 768
+}
+
+/** Absolute position with the exact Figma numbers. */
+function at(left: number, top: number, width?: number, height?: number): CSSProperties {
+  return { position: 'absolute', left, top, width, height }
+}
+
+/** Fixed 1600px frame (height = Figma height × 1600/1440), scaled to the viewport width. Children use Figma (1440) coordinates. */
+function Artboard({ height, className = '', id, children }: { height: number; className?: string; id?: string; children: ReactNode }) {
+  const s = useDesignScale()
+  const frameH = height * FIT
+  return (
+    <section id={id} className={`relative w-full overflow-hidden ${className}`} style={{ height: frameH * s }}>
+      <div className="absolute left-0 top-0" style={{ width: FRAME_W, height: frameH, transform: `scale(${s})`, transformOrigin: 'top left' }}>
+        <div className="relative" style={{ width: FIGMA_W, height, transform: `scale(${FIT})`, transformOrigin: 'top left' }}>
+          {children}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Picks the desktop artboard or the mobile layout, loads the fonts and sets the base font + colour. */
+function Responsive({ desktop, mobile }: { desktop: ReactNode; mobile: ReactNode }) {
+  useGoogleFonts()
+  return <div className="font-['Archivo',sans-serif] text-[#0F2B1E] antialiased">{useIsDesktop() ? desktop : mobile}</div>
+}
+
+/** Adds the Google Fonts stylesheet to <head> once. */
+function useGoogleFonts() {
+  useEffect(() => {
+    if (document.querySelector(`link[href="${FONT_URL}"]`)) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = FONT_URL
+    document.head.appendChild(link)
+  }, [])
+}
+
+const EASE = 'cubic-bezier(0.16,1,0.3,1)'
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Rise + scale + blur-in; replays every time the element re-enters the viewport. */
+function Reveal({ children, delay = 0, as: Tag = 'div', className = '', style }: { children: ReactNode; delay?: number; as?: ElementType; className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLElement>(null)
+  const [shown, setShown] = useState(false)
+  const [still] = useState(prefersReducedMotion)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || still) return
+    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting), { threshold: 0.15 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [still])
+  const on = still || shown
+  return (
+    <Tag
+      ref={ref}
+      className={className}
+      style={{
+        ...style,
+        opacity: on ? 1 : 0,
+        transform: on ? 'none' : 'translateY(64px) scale(0.96)',
+        filter: on ? 'none' : 'blur(12px)',
+        transition: still ? 'none' : `opacity 1100ms ${EASE} ${delay}ms, transform 1100ms ${EASE} ${delay}ms, filter 1100ms ${EASE} ${delay}ms`,
+      }}
+    >
+      {children}
+    </Tag>
+  )
+}
+
+const BUTTON_VARIANTS = {
+  lime: { base: 'bg-[#D4F05A] text-[#0F2B1E]', sweep: 'bg-[#0F2B1E]', hover: 'text-[#D4F05A]' },
+  cream: { base: 'bg-[#F5F1E9] text-[#0F2B1E]', sweep: 'bg-[#0F2B1E]', hover: 'text-[#F5F1E9]' },
+  pine: { base: 'bg-[#0F2B1E] text-[#F5F1E9]', sweep: 'bg-[#D4F05A]', hover: 'text-[#0F2B1E]' },
+}
+
+/** Pill button: fill sweeps in from the left, label rolls up, button lifts; shrinks on click. */
+function Button({ children, variant = 'lime', href = '#join', className = '' }: { children: ReactNode; variant?: keyof typeof BUTTON_VARIANTS; href?: string; className?: string }) {
+  const v = BUTTON_VARIANTS[variant]
+  const ease = 'ease-[cubic-bezier(0.16,1,0.3,1)]'
+  return (
+    <a
+      href={href}
+      className={`group/btn relative isolate inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-full transition-[transform,box-shadow] duration-[450ms] ${ease} hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-12px_rgba(9,28,20,0.45)] active:scale-[0.97] ${v.base} ${className}`}
+    >
+      <span aria-hidden className={`absolute inset-0 -z-10 origin-left scale-x-0 transition-transform duration-[550ms] ${ease} group-hover/btn:scale-x-100 ${v.sweep}`} />
+      <span className="relative block overflow-hidden">
+        <span className={`block transition-transform duration-[550ms] ${ease} group-hover/btn:-translate-y-[105%]`}>{children}</span>
+        <span aria-hidden className={`absolute left-0 top-0 block w-full translate-y-[105%] transition-transform duration-[550ms] ${ease} group-hover/btn:translate-y-0 ${v.hover}`}>
+          {children}
+        </span>
+      </span>
+    </a>
+  )
+}
+
+type IconProps = SVGProps<SVGSVGElement> & { size?: number; stroke?: number }
+
+function ArrowIcon({ size = 18, className = '', ...p }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${className}`} {...p}>
+      <path d="M3.5 9h11M10 4.5 14.5 9 10 13.5" />
+    </svg>
+  )
+}
+
+
+### File 7 of 7: /components/templates/golf-sport-club-landing-page-links/Footer Links.tsx
+
+/**
+ * Footer — links, clubhouse address, giant wordmark, pills
+ * 100% self-contained.
+ * Needs: only React 18 + Tailwind CSS. Fonts load from Google Fonts (no npm package).
+ */
+import { useEffect, useRef, useState, type CSSProperties, type ElementType, type MouseEvent, type ReactNode, type SVGProps } from 'react'
+
+/* ---------- Fonts & images ---------- */
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap'
+
+/* ---------- Content ---------- */
+const NAV = [
+  { label: 'Home', href: '#top' },
+  { label: 'About', href: '#about' },
+  { label: 'Lessons', href: '#levels' },
+  { label: 'Contact', href: '#contact' },
+]
+const SOCIAL = [
+  { label: 'LinkedIn', href: '#' },
+  { label: 'Facebook', href: '#' },
+  { label: 'Instagram', href: '#' },
+  { label: 'Pinterest', href: '#' },
+]
+const WEATHER = 'Sat 24 Oct \\ 07:30 \\ 18°C'
+const CLUBHOUSE = { title: 'Clubhouse', lines: ['1200 Silverado Trail, Napa', 'CA 94558, United States', '+1 (707) 555 0198'] }
+const COPYRIGHT = '© Copyright 2026 Links. All rights reserved.'
+const YEAR = '2026'
+const PILLS = ['Clubhouse', 'Articles', 'Lessons', 'Philosophy', 'Events', 'Course']
+
+const name = 'text-[20px] font-medium leading-[1.25] tracking-[-0.01em]'
+const small = 'text-[15px] leading-[1.45] tracking-[-0.003em]'
+
+const toTop = (e: MouseEvent) => {
+  e.preventDefault()
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function FooterDesktop() {
+  return (
+    <Artboard id="contact" height={730} className="bg-[#091C14]">
+      <footer className="relative h-[730px] w-[1440px] bg-[linear-gradient(180deg,#091C14_0%,#14402F_100%)] text-[#F4F0E8]">
+        <ul style={at(48, 60, 76)} className="flex flex-col gap-[26px]">
+          {NAV.map((l, i) => (
+            <Reveal as="li" key={l.label} delay={i * 70}>
+              <TextLink href={l.href} className={`${name} whitespace-nowrap hover:text-[#D5F15A]`}>{l.label}</TextLink>
+            </Reveal>
+          ))}
+        </ul>
+        <ul style={at(1292, 60, 100)} className="flex flex-col items-end gap-[26px]">
+          {SOCIAL.map((l, i) => (
+            <Reveal as="li" key={l.label} delay={i * 70}>
+              <TextLink href={l.href} className={`${name} hover:text-[#D5F15A]`}>{l.label}</TextLink>
+            </Reveal>
+          ))}
+        </ul>
+        <Reveal style={at(570, 60, 300)} delay={120} className="flex flex-col items-center text-center">
+          <span className="text-[12px] font-medium uppercase leading-[1.3]">{WEATHER}</span>
+          <span className="h-[84px]" />
+          <span className="text-[17px] leading-[1.45] tracking-[-0.005em]">{CLUBHOUSE.title}</span>
+          <span className="h-[10px]" />
+          <address className={`not-italic opacity-60 ${small}`}>
+            {CLUBHOUSE.lines.map((l) => <span key={l} className="block">{l}</span>)}
+          </address>
+        </Reveal>
+
+        <div style={at(48, 300, 1344, 1)} className="bg-[#F4F0E8]/20" />
+        <p style={at(48, 328)} className={`whitespace-nowrap opacity-75 ${small}`}>{COPYRIGHT}</p>
+        <a href="#top" onClick={toTop} style={at(1292, 328, 100)} className={`group text-right opacity-75 transition-opacity hover:opacity-100 ${small}`}>
+          <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat transition-[background-size] duration-500 group-hover:bg-[length:100%_1px]">Back to top</span>
+        </a>
+
+        <Reveal style={at(50, 400, 62, 62)}>
+          <CopyrightIcon size={62} color="#F4F0E8" />
+        </Reveal>
+        <Reveal
+          as="p"
+          delay={150}
+          style={{ ...at(136, 362, 1060, 290), fontSize: 362, lineHeight: '80%', letterSpacing: '-0.06em' }}
+          className="whitespace-nowrap font-bold"
+          aria-hidden
+        >
+          LINKS
+        </Reveal>
+        <span style={at(66, 644, 25, 46)} className={`flex items-center justify-center opacity-80 ${name}`}>
+          <span className="-rotate-90 whitespace-nowrap">{YEAR}</span>
+        </span>
+
+        <ul style={at(1283, 400, 109, 274)} className="flex flex-col items-end gap-[14px]">
+          {PILLS.map((p, i) => (
+            <Reveal as="li" key={p} delay={i * 70}>
+              <a href={`#${p.toLowerCase()}`}><Chip tone="light">{p}</Chip></a>
+            </Reveal>
+          ))}
+        </ul>
+      </footer>
+    </Artboard>
+  )
+}
+
+function FooterMobile() {
+  return (
+    <footer id="contact" className="bg-[linear-gradient(180deg,#091C14_0%,#14402F_100%)] px-5 pb-10 pt-14 text-[#F4F0E8]">
+      <p className="text-center text-[12px] font-medium uppercase">{WEATHER}</p>
+      <div className="mt-10 grid grid-cols-2 gap-6">
+        <ul className="flex flex-col gap-4">
+          {NAV.map((l) => <li key={l.label}><a href={l.href} className={name}>{l.label}</a></li>)}
+        </ul>
+        <ul className="flex flex-col items-end gap-4">
+          {SOCIAL.map((l) => <li key={l.label}><a href={l.href} className={name}>{l.label}</a></li>)}
+        </ul>
+      </div>
+      <div className="mt-10 text-center">
+        <p className="text-[17px]">{CLUBHOUSE.title}</p>
+        <address className={`mt-2 not-italic opacity-60 ${small}`}>
+          {CLUBHOUSE.lines.map((l) => <span key={l} className="block">{l}</span>)}
+        </address>
+      </div>
+      <ul className="mt-10 flex flex-wrap justify-center gap-2">
+        {PILLS.map((p) => <li key={p}><a href={`#${p.toLowerCase()}`}><Chip tone="light">{p}</Chip></a></li>)}
+      </ul>
+      <Reveal className="mt-10 flex items-start gap-2">
+        <CopyrightIcon size={28} color="#F4F0E8" className="mt-2 shrink-0" />
+        <p className="text-[26vw] font-bold leading-[0.8] tracking-[-0.06em]" aria-hidden>LINKS</p>
+      </Reveal>
+      <div className="mt-6 h-px bg-[#F4F0E8]/20" />
+      <div className={`mt-4 flex items-center justify-between opacity-75 ${small} !text-[13px]`}>
+        <span>{COPYRIGHT}</span>
+        <a href="#top" onClick={toTop}>Back to top</a>
+      </div>
+    </footer>
+  )
+}
+
+export default function Footer() {
+  return <Responsive desktop={<FooterDesktop />} mobile={<FooterMobile />} />
+}
+
+/* ------------------------------------------------------------------
+   Section-local helpers — kept in this file so the section is 100% self-contained
+   ------------------------------------------------------------------ */
+
+/* Desktop frame: 1600px wide. The Figma frames are 1440px, so the Figma numbers are kept as-is
+   inside a 1440 layer that is fitted to the 1600 frame (×1600/1440). Scale = clientWidth / 1600. */
+const FRAME_W = 1600
+const FIGMA_W = 1440
+const FIT = FRAME_W / FIGMA_W
+
+function useViewportWidth() {
+  const read = () => (typeof document === 'undefined' ? FRAME_W : document.documentElement.clientWidth)
+  const [w, setW] = useState(read)
+  useEffect(() => {
+    const on = () => setW(read())
+    on()
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return w
+}
+
+function useDesignScale() {
+  return useViewportWidth() / FRAME_W
+}
+
+function useIsDesktop() {
+  return useViewportWidth() >= 768
+}
+
+/** Absolute position with the exact Figma numbers. */
+function at(left: number, top: number, width?: number, height?: number): CSSProperties {
+  return { position: 'absolute', left, top, width, height }
+}
+
+/** Fixed 1600px frame (height = Figma height × 1600/1440), scaled to the viewport width. Children use Figma (1440) coordinates. */
+function Artboard({ height, className = '', id, children }: { height: number; className?: string; id?: string; children: ReactNode }) {
+  const s = useDesignScale()
+  const frameH = height * FIT
+  return (
+    <section id={id} className={`relative w-full overflow-hidden ${className}`} style={{ height: frameH * s }}>
+      <div className="absolute left-0 top-0" style={{ width: FRAME_W, height: frameH, transform: `scale(${s})`, transformOrigin: 'top left' }}>
+        <div className="relative" style={{ width: FIGMA_W, height, transform: `scale(${FIT})`, transformOrigin: 'top left' }}>
+          {children}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Picks the desktop artboard or the mobile layout, loads the fonts and sets the base font + colour. */
+function Responsive({ desktop, mobile }: { desktop: ReactNode; mobile: ReactNode }) {
+  useGoogleFonts()
+  return <div className="font-['Archivo',sans-serif] text-[#0F2B1F] antialiased">{useIsDesktop() ? desktop : mobile}</div>
+}
+
+/** Adds the Google Fonts stylesheet to <head> once. */
+function useGoogleFonts() {
+  useEffect(() => {
+    if (document.querySelector(`link[href="${FONT_URL}"]`)) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = FONT_URL
+    document.head.appendChild(link)
+  }, [])
+}
+
+const EASE = 'cubic-bezier(0.16,1,0.3,1)'
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Rise + scale + blur-in; replays every time the element re-enters the viewport. */
+function Reveal({ children, delay = 0, as: Tag = 'div', className = '', style }: { children: ReactNode; delay?: number; as?: ElementType; className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLElement>(null)
+  const [shown, setShown] = useState(false)
+  const [still] = useState(prefersReducedMotion)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || still) return
+    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting), { threshold: 0.15 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [still])
+  const on = still || shown
+  return (
+    <Tag
+      ref={ref}
+      className={className}
+      style={{
+        ...style,
+        opacity: on ? 1 : 0,
+        transform: on ? 'none' : 'translateY(64px) scale(0.96)',
+        filter: on ? 'none' : 'blur(12px)',
+        transition: still ? 'none' : `opacity 1100ms ${EASE} ${delay}ms, transform 1100ms ${EASE} ${delay}ms, filter 1100ms ${EASE} ${delay}ms`,
+      }}
+    >
+      {children}
+    </Tag>
+  )
+}
+
+/** Link whose underline grows from the left on hover. `underlined` keeps a resting underline (Figma style). */
+function TextLink({ children, href = '#', className = '', underlined = false }: { children: ReactNode; href?: string; className?: string; underlined?: boolean }) {
+  const grow =
+    'bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat transition-[background-size] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[length:100%_1px]'
+  const rest = 'underline decoration-1 underline-offset-[0.14em] hover:decoration-2'
+  return (
+    <a href={href} className={`inline-block ${underlined ? rest : grow} ${className}`}>
+      {children}
+    </a>
+  )
+}
+
+/** Outline pill with a micro uppercase label (Figma "Chip/Outline"). */
+function Chip({ children, tone = 'dark', className = '' }: { children: ReactNode; tone?: 'dark' | 'light'; className?: string }) {
+  const c =
+    tone === 'dark'
+      ? 'border-[#0F2B1F] text-[#0F2B1F] hover:bg-[#0F2B1F] hover:text-[#F4F0E8]'
+      : 'border-[#F4F0E8]/55 text-[#F4F0E8] hover:bg-[#F4F0E8] hover:text-[#0F2B1F]'
+  return (
+    <span className={`inline-flex h-[34px] items-center whitespace-nowrap rounded-full border px-[14px] text-[12px] font-medium uppercase leading-[1.3] transition-colors duration-300 ${c} ${className}`}>
+      {children}
+    </span>
+  )
+}
+
+type IconProps = SVGProps<SVGSVGElement> & { size?: number; stroke?: number }
+
+function CopyrightIcon({ size = 22, stroke, color = 'currentColor', ...p }: IconProps & { color?: string }) {
+  const sw = stroke ?? size * 0.1167
+  return (
+    <svg width={size} height={size} viewBox="0 0 60 60" fill="none" {...p}>
+      <circle cx="30" cy="30" r="24" stroke={color} strokeWidth={(sw * 60) / size} />
+      <path d="M38.5 24.5a10 10 0 1 0 0 11" stroke={color} strokeWidth={(sw * 60) / size} />
+    </svg>
+  )
+}
+
+
+### Install Dependencies:
+(no external dependencies required)
+
+### Update /app/page.tsx:
+
+Replace the contents of /app/page.tsx with:
+
+"use client";
+
+import GolfSportClubHeaderLinks from "@/components/templates/golf-sport-club-landing-page-links/Golf Sport Club Header Links";
+import CommunityLinks from "@/components/templates/golf-sport-club-landing-page-links/Community Links";
+import FeaturesLinks from "@/components/templates/golf-sport-club-landing-page-links/Features Links";
+import AboutUsLinks from "@/components/templates/golf-sport-club-landing-page-links/About Us Links";
+import LevelLinks from "@/components/templates/golf-sport-club-landing-page-links/Level Links";
+import TeamLinks from "@/components/templates/golf-sport-club-landing-page-links/Team Links";
+import FooterLinks from "@/components/templates/golf-sport-club-landing-page-links/Footer Links";
+
+export default function Home() {
+  return (
+    <main className="min-h-screen">
+      <GolfSportClubHeaderLinks />
+      <CommunityLinks />
+      <FeaturesLinks />
+      <AboutUsLinks />
+      <LevelLinks />
+      <TeamLinks />
+      <FooterLinks />
+    </main>
+  );
+}
+
+### Rules:
+- Copy each file EXACTLY as provided
+- Do NOT modify, refactor, or rename anything
+- Do NOT change any Tailwind classes
+- Do NOT add features or "improvements"
+- Just create the 7 files and update page.tsx
